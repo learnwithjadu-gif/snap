@@ -1,86 +1,63 @@
 # SNAP — Synthetic Critical Security Hunter
 
-**Purpose:** a deep, repeatable security-research workbench for Snapchat-style identity, API and web-application threat models. The executable attack tests in this repository run **only against an in-process synthetic FastAPI application** using fake accounts, fake tenants, fake documents, fake tokens, mock metadata, virtual files and mock financial state.
+SNAP is a deep security-research lab for Snapchat-style identity, API and web-application threat models. **All executable testing is local and synthetic:** fake users, tenants, documents, tokens, mock metadata, virtual files, and mock financial state. It has no production target mode and sends no requests to Snapchat.
 
-> **Hard boundary:** this repository does not scan, crawl, fuzz, authenticate to, or send requests to Snapchat or any other production host. It has no live-target mode. No real account, cookie, token, phone number, personal data, or production endpoint is accepted by the runner. Findings are synthetic regression signals and are not evidence of a Snapchat production vulnerability.
-
-## Quick start on Kali
+## One-command Kali setup and run
 
 ```bash
-git clone https://github.com/learnwithjadu-gif/snap.git && cd snap && ./snap run --forever --interval 1800
+git clone https://github.com/learnwithjadu-gif/snap.git && cd snap && ./bootstrap.sh --forever --interval 1800
 ```
 
-The first run creates `.venv`, installs Python dependencies, executes the local synthetic test suite, and writes persistent reports. It repeats every 30 minutes until `Ctrl-C`. The same command resumes using the SQLite database; it does not forget earlier fingerprints.
+The bootstrapper verifies and extracts the bundled source, creates a Python virtual environment, installs dependencies, runs the regression suite, and starts continuous synthetic research. Press `Ctrl-C` to stop. Run the same command again to resume with the persistent SQLite memory intact.
 
-Run once, run the hardened control profile, run tests, static-audit this repository, or inspect saved memory:
+Useful modes:
 
 ```bash
-./snap run --once --mode vulnerable
-./snap run --once --mode hardened
-./snap test
-./snap audit
-./snap status
+./bootstrap.sh --once --mode vulnerable
+./bootstrap.sh --once --mode hardened
+./bootstrap.sh --forever --interval 1800
 ```
 
-## Synthetic attack coverage
+After the first extraction, these local commands are available:
 
-| Case | Simulated weakness | Safety mechanism |
-|---|---|---|
-| BOLA / IDOR | Cross-tenant private object read | Fake Alice/Bob records only |
-| Mass assignment | User self-assigns admin role | In-memory role store |
-| OAuth | Unregistered redirect, missing state/PKCE | `.invalid` callback only |
-| Password reset | Reusable reset token | Fake reset tokens |
-| SSRF | Metadata/internal destination policy bypass | Marker oracle; **no DNS/socket/HTTP request** |
-| SQL injection | Query predicate expansion | Ephemeral in-memory SQLite with synthetic rows |
-| Path traversal | Traversal to virtual secret | Virtual-file dictionary; no filesystem read |
-| Reflected XSS | Unescaped HTML marker | No browser execution |
-| CORS | Wildcard origin + credentials | Local ASGI response headers |
-| CSRF | Cross-origin state-changing action | Fake balances only |
-| Webhook | Missing HMAC/replay defense | Synthetic event IDs and HMAC secret |
-| GraphQL | Cross-principal resolver data | Synthetic user records |
-| JWT | `alg=none` acceptance | Fabricated unsigned token; no real identity provider |
-| Cache poisoning | Untrusted forwarded host | In-memory mock cache |
-| Command injection | Shell metacharacter handling | Marker only; **no shell/subprocess execution** |
-| XXE | DTD/external-entity handling | Marker only; **no file read/entity resolution** |
-| Race condition | Concurrent double-withdraw | Async in-memory state only |
+- `./snap test` — test suite
+- `./snap audit` — static safety audit and optional dependency/source audit
+- `./snap status` — saved research memory
+- `./snap reset-lab` — explicitly confirmed deletion of synthetic state and reports
 
-Each case has a vulnerable profile and a hardened control profile. The regression suite expects the vulnerable profile to trigger each marker and the hardened profile to block every marker.
+## Synthetic critical-class matrix
 
-## Research memory and deduplication
+| Class | Mock scenario |
+|---|---|
+| BOLA / IDOR | Cross-tenant private object access |
+| Mass assignment | Self-assigned privileged role |
+| OAuth | Redirect validation, state and PKCE |
+| Password reset | Token replay |
+| SSRF | Internal/metadata destination policy (marker only; no network) |
+| SQL injection | Predicate expansion against ephemeral in-memory SQLite |
+| Path traversal | Virtual filesystem escape (no real file read) |
+| Reflected XSS | HTML output encoding (no browser execution) |
+| CORS / CSRF | Origin policy and synthetic state-changing action |
+| Webhooks | HMAC and replay validation |
+| GraphQL | Cross-principal resolver access |
+| JWT | Synthetic unsigned-token acceptance |
+| Cache poisoning | Untrusted forwarded-host cache key |
+| Command injection | Marker only; no shell execution |
+| XXE | Marker only; no entity resolution or file read |
+| Race condition | Concurrent double-withdraw on fake balances |
 
-- `state/hunter.sqlite3`: run history, event log, stable finding fingerprints, first/last-seen timestamps, sightings and review status.
-- `reports/latest.md`: human-readable current-cycle report.
-- `reports/latest.json`: structured current-cycle report plus persistent inventory.
-- `reports/history.jsonl`: append-only cycle history.
-- A repeated fingerprint updates `last_seen` and `sightings`; it is not reported as a new finding.
-- Stop with `Ctrl-C`, then rerun the same command. Never delete `state/` if you want history preserved.
+Each scenario is tested in a vulnerable profile and a hardened control profile. The test oracle checks both positive and negative behavior. A synthetic “critical” label is not a real-world severity rating or a bounty finding.
 
-## How to use results responsibly
+## Persistent memory
 
-A `critical` label in a test case describes the *synthetic scenario*, not a real-world severity determination. The local report deliberately labels all observations as `synthetic-only`. It is useful for validating the methodology, learning exploit preconditions, testing detection logic and preventing regressions. To establish a real bounty issue, independently reproduce only within the program's current scope and rules, use accounts you own or are explicitly authorized to test, minimize impact, and gather production-specific evidence manually. Never submit the synthetic report as a real finding.
+- `state/hunter.sqlite3`: cycle history, events, stable finding fingerprints, sightings, first/last-seen time, and triage status.
+- `reports/latest.md`, `reports/latest.json`: current report.
+- `reports/history.jsonl`: append-only run history.
+- Repeated fingerprints are updated as known; they are not re-added as new findings.
+- Do not delete `state/` if you want restart continuity.
 
-## Architecture
+## Responsible use
 
-- `src/snap_hunter/lab.py` — intentionally vulnerable/hardened mock API; no outbound network client.
-- `src/snap_hunter/probes.py` — isolated attack simulations and evidence oracles.
-- `src/snap_hunter/store.py` — SQLite persistence, fingerprints and reports.
-- `src/snap_hunter/cli.py` — single-command scheduler, audit and status.
-- `tests/` — regression tests for vulnerable and hardened profiles, local SSRF policy checks and persistence/restart deduplication.
-- `snap` — one-command Kali bootstrap and runner.
+This system is intentionally **synthetic-only**. It does not crawl, fuzz, authenticate to, or test Snapchat or any third-party production host. It has no live-target mode. Never submit synthetic findings as real vulnerabilities. A real bounty report needs independent, in-scope reproduction, explicitly authorized accounts, minimal-impact validation, and production-specific evidence gathered manually under the current program rules.
 
-## Optional local static-analysis tools
-
-```bash
-./tools/optional-tools.sh
-./snap audit
-```
-
-Bandit, pip-audit and Semgrep run against this local source/dependency set only.
-
-## Stop / reset
-
-- `Ctrl-C` stops the loop; SQLite history is retained.
-- Resume by rerunning the exact same command.
-- `./snap reset-lab` removes only local synthetic DB/reports after an explicit typed confirmation. It does not modify source code.
-
-The suite does not require Docker, live accounts, real network access or Snapchat credentials. Python 3.11+ is recommended.
+Python 3.11+ recommended. Docker and real accounts are not required.
