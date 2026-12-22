@@ -1,63 +1,68 @@
-# SNAP — Synthetic Critical Security Hunter
+# SNAP v2 — Deep Synthetic Security Research Engine
 
-SNAP is a deep security-research lab for Snapchat-style identity, API and web-application threat models. **All executable testing is local and synthetic:** fake users, tenants, documents, tokens, mock metadata, virtual files, and mock financial state. It has no production target mode and sends no requests to Snapchat.
+A persistent, multi-technique security-research lab for Snapchat-style identity, API, authorization, tenant-isolation and web-application threat models. **Every executable attack test runs only against an in-process synthetic application** with generated users, tenants, objects, tokens, mock metadata, virtual files and fake balances. There is no production-target mode and no request is sent to Snapchat or any third-party host.
 
-## One-command Kali setup and run
-
-```bash
-git clone https://github.com/learnwithjadu-gif/snap.git && cd snap && ./bootstrap.sh --forever --interval 1800
-```
-
-The bootstrapper verifies and extracts the bundled source into the ignored local `workbench/` folder, creates a Python virtual environment, installs dependencies, runs the regression suite, and starts continuous synthetic research. Press `Ctrl-C` to stop. Run the same command again to resume with the persistent SQLite memory intact. The `workbench/state/` and `workbench/reports/` directories are not in the bundle, so their history survives source refreshes.
-
-Useful modes:
+## Kali one-command setup and continuous run
 
 ```bash
-./bootstrap.sh --once --mode vulnerable
-./bootstrap.sh --once --mode hardened
-./bootstrap.sh --forever --interval 1800
+git clone https://github.com/learnwithjadu-gif/snap.git && cd snap && ./bootstrap.sh --forever --interval 5 --budget 5000 --sequences 512
 ```
 
-After extraction, local commands are available inside `workbench/`:
+The bootstrapper verifies the compressed bundle checksum, safely extracts source into the ignored local `workbench/` folder, creates a Python environment, installs dependencies, runs regression tests, starts the local Atheris parser fuzzer when installed, and begins synthetic differential campaigns. Press `Ctrl-C` to stop. Run the same command again after `git pull` to resume; the SQLite database, reports and native fuzz corpus live outside the source archive and are preserved.
 
-- `./workbench/snap test` — regression tests
-- `./workbench/snap audit` — static safety and optional dependency/source audit
-- `./workbench/snap status` — persistent research memory
-- `./workbench/snap reset-lab` — explicitly confirmed deletion of synthetic state and reports
+## What a campaign explores
 
-## Synthetic critical-class matrix
+- **5,000 structured mutation cases per cycle** by default, including encoding layers, separators, Unicode, path normalization, JSON shapes, boundary lengths and field-specific grammar.
+- **512 stateful workflow sequences per cycle** by default, exploring ordered identity, authorization, token, webhook, GraphQL, cache and transaction interactions.
+- **Differential vulnerable-vs-hardened oracles:** a signal is retained only when the intentionally vulnerable mock violates an invariant and the hardened reference blocks it.
+- **Authorization matrices:** synthetic principal × object-owner combinations, including anonymous, invalid, low-privileged and cross-tenant cases.
+- **Workflow attack graphs:** ordered multi-component chains, not just single endpoints.
+- **Concurrency schedules:** race/interleaving tests against in-memory synthetic state.
+- **Route and interaction-edge inventory:** records which mock routes and workflow edges have been explored.
+- **Hypothesis property tests:** generated edge cases and shrinking for pure parser/policy functions.
+- **Atheris coverage-guided fuzzing:** a persistent background fuzzer restricted to pure local parser functions, no network or shell.
+- **Delta debugging:** minimizes differential candidates while preserving vulnerable-positive / hardened-negative outcomes; saves original and minimized input hashes.
+- **Crash-safe SQLite checkpoints:** generated corpus batches are checkpointed at most every 50 cases.
 
-| Class | Mock scenario |
-|---|---|
-| BOLA / IDOR | Cross-tenant private object access |
-| Mass assignment | Self-assigned privileged role |
-| OAuth | Redirect validation, state and PKCE |
-| Password reset | Token replay |
-| SSRF | Internal/metadata destination policy (marker only; no network) |
-| SQL injection | Predicate expansion against ephemeral in-memory SQLite |
-| Path traversal | Virtual filesystem escape (no real file read) |
-| Reflected XSS | HTML output encoding (no browser execution) |
-| CORS / CSRF | Origin policy and synthetic state-changing action |
-| Webhooks | HMAC and replay validation |
-| GraphQL | Cross-principal resolver access |
-| JWT | Synthetic unsigned-token acceptance |
-| Cache poisoning | Untrusted forwarded-host cache key |
-| Command injection | Marker only; no shell execution |
-| XXE | Marker only; no entity resolution or file read |
-| Race condition | Concurrent double-withdraw on fake balances |
+These numbers describe a configurable local synthetic campaign, not exhaustive enumeration. Theoretical input/state spaces are unbounded; “trillions” of blind combinations are not a meaningful coverage guarantee. Increase the local mutation/sequence budget to explore more combinations, then use novelty and invariant coverage to steer subsequent cycles.
 
-Each scenario is tested in a vulnerable profile and a hardened control profile. The test oracle checks both positive and negative behavior. A synthetic “critical” label is not a real-world severity rating or a bounty finding.
+## Synthetic vulnerability matrix
 
-## Persistent memory
+BOLA/IDOR, mass assignment, OAuth state/PKCE/redirect validation, password-reset replay, SSRF policy, SQL predicate manipulation, path traversal, reflected XSS encoding, CORS, CSRF, webhook HMAC/replay, GraphQL cross-principal access, unsigned JWT acceptance, cache poisoning, command-injection markers, XXE markers and concurrent double-withdrawal.
 
-- `workbench/state/hunter.sqlite3`: cycle history, events, stable finding fingerprints, sightings, first/last-seen time, and triage status.
-- `workbench/reports/latest.md`, `latest.json`: current report.
-- `workbench/reports/history.jsonl`: append-only run history.
-- Repeated fingerprints are updated as known; they are not re-added as new findings.
-- Do not delete `workbench/state/` if you want restart continuity.
+All attack fixtures are intentionally synthetic. SSRF uses a parser/oracle only—no DNS or sockets. Command-injection and XXE cases use marker logic only—no shell execution, entity resolution or filesystem reads. XSS is never browser-executed. Database state is ephemeral in-memory SQLite with fake records.
 
-## Responsible use
+## Persistent memory and deduplication
 
-This system is intentionally **synthetic-only**. It does not crawl, fuzz, authenticate to, or test Snapchat or any third-party production host. It has no live-target mode. Never submit synthetic findings as real vulnerabilities. A real bounty report needs independent, in-scope reproduction, explicitly authorized accounts, minimal-impact validation, and production-specific evidence gathered manually under the current program rules.
+- `workbench/state/hunter.sqlite3`: run history, event log, generated input corpus, stable fingerprints, findings, first/last seen, sightings, coverage edges and review status.
+- `workbench/state/atheris-corpus/` and `atheris-artifacts/`: persistent local parser-fuzzer corpus and artifacts.
+- `workbench/reports/history.jsonl`: append-only campaign history.
+- `workbench/reports/latest.md`, `latest.json`: current findings and metrics.
+- `workbench/reports/deep-campaign-latest.md`, `.json`: sequence/route/coverage evidence.
+- Previously checkpointed inputs are skipped on resume. Duplicate finding fingerprints update last-seen/sightings; they are not counted as new findings.
 
-Python 3.11+ recommended. Docker and real accounts are not required.
+Do not delete `workbench/state/` or `workbench/reports/` if you want persistent memory. `Ctrl-C` is the normal stop. `./workbench/snap status` shows stored state; `./workbench/snap test` runs the local test suite; `./workbench/snap audit` runs the isolation audit and optional local static tools.
+
+## Useful one-shot and deeper local runs
+
+```bash
+./bootstrap.sh --once --budget 5000 --sequences 512
+./bootstrap.sh --once --budget 100000 --sequences 10000
+```
+
+Budget limits are per local cycle. Python 3.11–3.14 is recommended for Atheris. If optional packages cannot be installed, the runner reports which optional checks are unavailable instead of claiming they passed.
+
+## Read the results correctly
+
+A label such as `critical` describes the synthetic scenario's modeled impact only. **A synthetic candidate is not a Snapchat vulnerability, is not proof of production reachability, and must never be submitted as a real bounty finding.** This lab validates test methodology and detection logic. Any real-world reproduction requires separate manual testing under the current program scope and rules, using accounts and data you are authorized to test.
+
+## Source layout
+
+- `src/snap_hunter/lab.py`: vulnerable/hardened in-process mock API.
+- `src/snap_hunter/probes.py`: focused security oracles.
+- `src/snap_hunter/campaign.py`: mutation generation, differential checks, authz matrix, attack graph and concurrency schedules.
+- `src/snap_hunter/policies.py`: pure local parsers.
+- `src/snap_hunter/store.py`: SQLite persistence, corpus checkpoints, dedup and reports.
+- `tools/atheris_fuzz.py`: local coverage-guided parser harness.
+- `tests/`: regression, differential and property tests.
+- `workbench/`: local extracted runtime and persistent state; ignored by Git.
