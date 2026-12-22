@@ -8,7 +8,7 @@ SNAP is a deep security-research lab for Snapchat-style identity, API and web-ap
 git clone https://github.com/learnwithjadu-gif/snap.git && cd snap && ./bootstrap.sh --forever --interval 1800
 ```
 
-The bootstrapper verifies and extracts the bundled source, creates a Python virtual environment, installs dependencies, runs the regression suite, and starts continuous synthetic research. Press `Ctrl-C` to stop. Run the same command again to resume with the persistent SQLite memory intact.
+The bootstrapper verifies and extracts the bundled source into the ignored local `workbench/` folder, creates a Python virtual environment, installs dependencies, runs the regression suite, and starts continuous synthetic research. Press `Ctrl-C` to stop. Run the same command again to resume with the persistent SQLite memory intact. The `workbench/state/` and `workbench/reports/` directories are not in the bundle, so their history survives source refreshes.
 
 Useful modes:
 
@@ -18,12 +18,12 @@ Useful modes:
 ./bootstrap.sh --forever --interval 1800
 ```
 
-After the first extraction, these local commands are available:
+After extraction, local commands are available inside `workbench/`:
 
-- `./snap test` — test suite
-- `./snap audit` — static safety audit and optional dependency/source audit
-- `./snap status` — saved research memory
-- `./snap reset-lab` — explicitly confirmed deletion of synthetic state and reports
+- `./workbench/snap test` — regression tests
+- `./workbench/snap audit` — static safety and optional dependency/source audit
+- `./workbench/snap status` — persistent research memory
+- `./workbench/snap reset-lab` — explicitly confirmed deletion of synthetic state and reports
 
 ## Synthetic critical-class matrix
 
@@ -50,11 +50,11 @@ Each scenario is tested in a vulnerable profile and a hardened control profile. 
 
 ## Persistent memory
 
-- `state/hunter.sqlite3`: cycle history, events, stable finding fingerprints, sightings, first/last-seen time, and triage status.
-- `reports/latest.md`, `reports/latest.json`: current report.
-- `reports/history.jsonl`: append-only run history.
+- `workbench/state/hunter.sqlite3`: cycle history, events, stable finding fingerprints, sightings, first/last-seen time, and triage status.
+- `workbench/reports/latest.md`, `latest.json`: current report.
+- `workbench/reports/history.jsonl`: append-only run history.
 - Repeated fingerprints are updated as known; they are not re-added as new findings.
-- Do not delete `state/` if you want restart continuity.
+- Do not delete `workbench/state/` if you want restart continuity.
 
 ## Responsible use
 
