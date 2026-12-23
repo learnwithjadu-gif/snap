@@ -88,7 +88,13 @@ jobs:
                   path = PurePosixPath(member.name)
                   if path.is_absolute() or ".." in path.parts:
                       raise SystemExit(f"unsafe archive member: {member.name}")
-                  if not member.name.startswith("./.github/scripts/"):
+                  normalized = member.name
+                  while normalized.startswith("./"):
+                      normalized = normalized[2:]
+                  normalized = normalized.rstrip("/")
+                  if normalized in {"", ".github", ".github/scripts"} and member.isdir():
+                      continue
+                  if not normalized.startswith(".github/scripts/"):
                       raise SystemExit(f"unexpected archive path: {member.name}")
                   if not (member.isfile() or member.isdir()):
                       raise SystemExit(f"unsupported archive object: {member.name}")
