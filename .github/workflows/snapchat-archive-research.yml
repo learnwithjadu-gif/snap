@@ -92,7 +92,9 @@ jobs:
                   while normalized.startswith("./"):
                       normalized = normalized[2:]
                   normalized = normalized.rstrip("/")
-                  if normalized in {"", ".", ".github", ".github/scripts"} and member.isdir():
+                  if normalized in {"", "."}:
+                      continue
+                  if normalized in {".github", ".github/scripts"} and member.isdir():
                       continue
                   if not normalized.startswith(".github/scripts/"):
                       raise SystemExit(f"unexpected archive path: {member.name}")
