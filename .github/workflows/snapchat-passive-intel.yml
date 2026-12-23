@@ -14,6 +14,7 @@ on:
       - 'v4/snap-v4-source.part.*'
       - '.github/workflows/snapchat-passive-intel.yml'
       - '.github/scripts/**'
+      - '.github/scripts/**'
 
 permissions:
   contents: read
@@ -78,6 +79,11 @@ jobs:
         timeout-minutes: 4
         shell: bash
         run: PYTHONPATH="$GITHUB_WORKSPACE/v4" python -m unittest discover -s v4/tests -v
+
+      - name: Test bounded Cert Spotter fallback adapter
+        timeout-minutes: 2
+        shell: bash
+        run: PYTHONPATH="$GITHUB_WORKSPACE/v4" python -m unittest discover -s .github/scripts -p 'test_*.py' -v
 
       - name: Test bounded Cert Spotter fallback adapter
         timeout-minutes: 2
