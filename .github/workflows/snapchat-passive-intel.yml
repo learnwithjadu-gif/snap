@@ -13,6 +13,7 @@ on:
       - 'engagements/snapchat/scope.json'
       - 'v4/snap-v4-source.part.*'
       - '.github/workflows/snapchat-passive-intel.yml'
+      - '.github/scripts/**'
 
 permissions:
   contents: read
@@ -78,6 +79,11 @@ jobs:
         shell: bash
         run: PYTHONPATH="$GITHUB_WORKSPACE/v4" python -m unittest discover -s v4/tests -v
 
+      - name: Test bounded Cert Spotter fallback adapter
+        timeout-minutes: 2
+        shell: bash
+        run: PYTHONPATH="$GITHUB_WORKSPACE/v4" python -m unittest discover -s .github/scripts -p 'test_*.py' -v
+
       - name: Run passive certificate-transparency discovery
         id: discovery
         timeout-minutes: 8
@@ -105,7 +111,32 @@ jobs:
           assert result.get("ct_queries") == 7
           assert result.get("assets_discovered", -1) >= 0
           if result["status"] == "partial":
-              print(f"::warning::Passive CT returned {result.get('errors', 0)} source errors; see JSON and Markdown artifacts.")
+              print(f"::warning::Primary CT returned {result.get('errors', 0)} source errors; Cert Spotter fallback will retry failed patterns.")
+          PY
+
+      - name: Use Cert Spotter only for failed crt.sh scope queries
+        id: fallback
+        timeout-minutes: 5
+        shell: bash
+        env:
+          PYTHONPATH: ${{ github.workspace }}/v4
+        run: |
+          set -euo pipefail
+          python .github/scripts/snapchat-certspotter-fallback.py \
+            --scope engagements/snapchat/scope.json \
+            --output-dir "$RUNNER_TEMP/snap4-snapchat-passive" \
+            --summary "$RUNNER_TEMP/snap4-passive-summary.json" \
+            --timeout 20 | tee "$RUNNER_TEMP/snap4-certspotter-fallback.json"
+          python - "$RUNNER_TEMP/snap4-passive-summary.json" <<'PY'
+          import json, sys
+          result = json.load(open(sys.argv[1], encoding="utf-8"))
+          assert result["target_host_requests"] == 0
+          assert result["dns_lookups"] == 0
+          assert result["port_scans"] == 0
+          assert result["http_target_probes"] == 0
+          assert result["authentication_attempts"] == 0
+          assert result["exploit_attempts"] == 0
+          assert result["ct_queries"] >= 7
           PY
 
       - name: Write executive summary
@@ -116,7 +147,7 @@ jobs:
           {
             echo "## SNAP v4 — Snapchat Passive Asset Intelligence"
             echo
-            echo "- **Source:** crt.sh public certificate-transparency metadata only"
+            echo "- **Sources:** crt.sh primary; SSLMate Cert Spotter API v1 fallback for failed CT queries"
             echo "- **Live Snapchat target requests:** 0"
             echo "- **DNS / port scans / crawler / auth / exploit attempts:** 0"
             if [[ -f "$RUNNER_TEMP/snap4-passive-summary.json" ]]; then
@@ -129,6 +160,9 @@ jobs:
           print(f"- **Passive CT source lookups:** {data.get('ct_queries', 0)}")
           print(f"- **Live target requests:** {data.get('target_host_requests', 'unknown')}")
           print(f"- **CT source errors:** {data.get('errors', 0)}")
+          providers = data.get("provider_counts", {})
+          print(f"- **crt.sh requests:** {providers.get('crt.sh', 0)}")
+          print(f"- **Cert Spotter requests:** {providers.get('Cert Spotter API v1', 0)}")
           report = os.path.join(os.environ["RUNNER_TEMP"], "snap4-snapchat-passive", "passive-assets.json")
           if os.path.isfile(report):
               with open(report, encoding="utf-8") as handle:
