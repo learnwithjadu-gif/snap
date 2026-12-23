@@ -1,0 +1,111 @@
+name: SNAP Synthetic Deep Research
+
+on:
+  workflow_dispatch:
+    inputs:
+      runtime_minutes:
+        description: "Run window in minutes (GitHub-hosted runner max is 6 hours)"
+        required: true
+        type: number
+        default: 330
+      budget:
+        description: "Mutation cases per cycle (synthetic local application only)"
+        required: true
+        type: number
+        default: 5000
+      sequences:
+        description: "Stateful workflow sequences per cycle (synthetic only)"
+        required: true
+        type: number
+        default: 512
+
+permissions:
+  contents: read
+  actions: write
+
+concurrency:
+  group: snap-synthetic-deep-research
+  cancel-in-progress: false
+
+jobs:
+  synthetic-research:
+    name: Synthetic differential fuzzing campaign
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Restore research memory and corpus
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            workbench/state/
+            workbench/reports/
+          key: snap-synthetic-v2-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            snap-synthetic-v2-
+
+      - name: Validate campaign inputs
+        env:
+          RUNTIME_MINUTES: ${{ inputs.runtime_minutes }}
+          BUDGET: ${{ inputs.budget }}
+          SEQUENCES: ${{ inputs.sequences }}
+        run: |
+          python - <<'PY'
+          import os
+          runtime = int(os.environ["RUNTIME_MINUTES"])
+          budget = int(os.environ["BUDGET"])
+          sequences = int(os.environ["SEQUENCES"])
+          if not 15 <= runtime <= 330:
+              raise SystemExit("runtime_minutes must be between 15 and 330")
+          if not 100 <= budget <= 250000:
+              raise SystemExit("budget must be between 100 and 250000")
+          if not 10 <= sequences <= 50000:
+              raise SystemExit("sequences must be between 10 and 50000")
+          print(f"Validated synthetic run: {runtime} minutes, {budget} mutations, {sequences} sequences per cycle")
+          PY
+
+      - name: Run SNAP continuous synthetic campaign
+        env:
+          RUNTIME_MINUTES: ${{ inputs.runtime_minutes }}
+          BUDGET: ${{ inputs.budget }}
+          SEQUENCES: ${{ inputs.sequences }}
+        run: |
+          set +e
+          timeout --signal=INT --kill-after=45s "${RUNTIME_MINUTES}m" \
+            ./bootstrap.sh --forever --interval 5 --budget "$BUDGET" --sequences "$SEQUENCES"
+          status=$?
+          set -e
+          if [ "$status" -eq 124 ] || [ "$status" -eq 130 ] || [ "$status" -eq 0 ]; then
+            echo "Synthetic run window finished; persistent state will be saved."
+            exit 0
+          fi
+          echo "SNAP exited unexpectedly with status $status" >&2
+          exit "$status"
+
+      - name: Save research memory for the next run
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            workbench/state/
+            workbench/reports/
+          key: snap-synthetic-v2-${{ github.run_id }}-${{ github.run_attempt }}
+
+      - name: Upload persistent database, corpus and reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: snap-synthetic-research-${{ github.run_id }}
+          path: |
+            workbench/state/
+            workbench/reports/
+          if-no-files-found: warn
+          retention-days: 90
