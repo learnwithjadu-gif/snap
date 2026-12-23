@@ -76,3 +76,9 @@ The separate `SNAP v4 — Snapchat Passive Asset Intelligence` workflow is expli
 The scope list is a dated third-party mirror-derived snapshot. The official HackerOne Scope tab remains authoritative; confirm every asset and asset type there before any active testing. The deterministic 0–100 number is an asset-review priority only, not CVSS, a vulnerability score, a claim of reachability, or bounty eligibility. Core static analysis remains local-file-only; only this opt-in metadata workflow makes outbound requests to `crt.sh`.
 
 **Host-scope filter:** the current public mirror labels `*.sc-corp.net` as asset type `Other`, not URL. SNAP stores that entry under `reference_only_assets` and does not issue a CT hostname query for it until its exact type/handling is confirmed in HackerOne. `*.sc-core.net` remains the only wildcard queried as a URL host.
+
+### CT provider fallback
+
+The Snapchat passive workflow queries crt.sh first. If a configured scope query fails, the workflow-side adapter at `.github/scripts/snapchat-certspotter-fallback.py` retries only that failed pattern through SSLMate Cert Spotter API v1. The adapter has a fixed HTTPS provider hostname (`api.certspotter.com`), same-host redirect enforcement, per-request timeout, bounded response size, exact scope-pattern matching, and out-of-scope filtering. It never resolves or connects to discovered Snapchat hosts. The mocked tests are in `.github/scripts/test_snapchat_certspotter_fallback.py`.
+
+The fallback source is metadata-only. Its returned SAN names are candidate asset records, not proof of current reachability, ownership, vulnerability, or bounty eligibility. Source errors remain in the JSON/Markdown report, and the overall status stays `partial` when either provider returns errors.
