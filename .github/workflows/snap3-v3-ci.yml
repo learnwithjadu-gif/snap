@@ -1,0 +1,34 @@
+name: SNAP v3 intelligence engine CI
+on:
+  push:
+    paths:
+      - 'v3/**'
+      - '.github/workflows/snap3-v3-ci.yml'
+  pull_request:
+    paths:
+      - 'v3/**'
+      - '.github/workflows/snap3-v3-ci.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  unit-and-synthetic:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Extract v3 source archive
+        run: |
+          mkdir -p "$RUNNER_TEMP/snap3-v3"
+          tar -xJf v3/snap3-source.tar.xz -C "$RUNNER_TEMP/snap3-v3"
+      - name: Run unit tests
+        env:
+          PYTHONPATH: ${{ runner.temp }}/snap3-v3
+        run: python -m unittest discover -s "$RUNNER_TEMP/snap3-v3/tests" -v
+      - name: Run synthetic detector self-test
+        env:
+          PYTHONPATH: ${{ runner.temp }}/snap3-v3
+        run: python -m snap3 self-test
