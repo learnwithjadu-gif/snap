@@ -86,15 +86,26 @@ jobs:
           PYTHONPATH: ${{ github.workspace }}/v4
         run: |
           set -euo pipefail
+          set +e
           python -m snap4 passive-discover engagements/snapchat/scope.json \
             --output-dir "$RUNNER_TEMP/snap4-snapchat-passive" \
             --timeout 25 | tee "$RUNNER_TEMP/snap4-passive-summary.json"
+          discovery_status=${PIPESTATUS[0]}
+          set -e
+          if [[ "$discovery_status" -gt 1 ]]; then
+            echo "SNAP passive discovery failed with fatal exit code $discovery_status" >&2
+            exit "$discovery_status"
+          fi
           python - "$RUNNER_TEMP/snap4-passive-summary.json" <<'PY'
           import json, sys
           with open(sys.argv[1], encoding="utf-8") as handle:
               result = json.load(handle)
-          assert result["network_policy"]["target_host_requests"] == 0
-          assert result["asset_count"] >= 0
+          assert result.get("status") in {"complete", "partial"}
+          assert result.get("target_host_requests") == 0
+          assert result.get("ct_queries") == 7
+          assert result.get("assets_discovered", -1) >= 0
+          if result["status"] == "partial":
+              print(f"::warning::Passive CT returned {result.get('errors', 0)} source errors; see JSON and Markdown artifacts.")
           PY
 
       - name: Write executive summary
@@ -110,13 +121,20 @@ jobs:
             echo "- **DNS / port scans / crawler / auth / exploit attempts:** 0"
             if [[ -f "$RUNNER_TEMP/snap4-passive-summary.json" ]]; then
               python - "$RUNNER_TEMP/snap4-passive-summary.json" <<'PY'
-          import json, sys
+          import json, os, sys
           with open(sys.argv[1], encoding="utf-8") as handle:
               data = json.load(handle)
-          print(f"- **Status:** {data['status']}")
-          print(f"- **Candidate assets discovered:** {data['asset_count']}")
-          print(f"- **Passive CT source lookups:** {data['network_policy']['passive_source_requests']}")
-          print(f"- **Source errors:** {len(data['query_errors'])}")
+          print(f"- **Status:** {data.get('status', 'unknown')}")
+          print(f"- **Candidate assets discovered:** {data.get('assets_discovered', 0)}")
+          print(f"- **Passive CT source lookups:** {data.get('ct_queries', 0)}")
+          print(f"- **Live target requests:** {data.get('target_host_requests', 'unknown')}")
+          print(f"- **CT source errors:** {data.get('errors', 0)}")
+          report = os.path.join(os.environ["RUNNER_TEMP"], "snap4-snapchat-passive", "passive-assets.json")
+          if os.path.isfile(report):
+              with open(report, encoding="utf-8") as handle:
+                  details = json.load(handle)
+              for error in details.get("query_errors", []):
+                  print(f"- **Source error:** {error}")
           PY
             else
               echo "- Discovery did not produce a summary; inspect the step logs."
