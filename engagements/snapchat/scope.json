@@ -2,55 +2,63 @@
   "program": "Snapchat",
   "program_url": "https://hackerone.com/snapchat",
   "scope_snapshot_date": "2026-12-23",
-  "scope_snapshot_note": "Candidate scope snapshot cross-checked against public third-party program mirrors on 2026-12-23. The official public HackerOne page rendered JavaScript without a machine-readable scope response in the current retrieval environment. Confirm every exact entry in the authenticated HackerOne Scope tab before any interaction. This file authorizes passive certificate-transparency metadata lookup only.",
+  "scope_snapshot_note": "Candidate scope snapshot cross-checked against third-party public program mirrors on 2026-12-23. The public HackerOne page is JavaScript-rendered in this retrieval environment; confirm all exact entries and asset types in the authenticated HackerOne Scope tab before any interaction. Only entries classified as URL hosts are queried by the passive CT module. Other/source-code asset labels are retained for manual review, not treated as URL wildcard authorization.",
   "targets": [
     {
       "pattern": "*.sc-core.net",
-      "asset_type": "reported wildcard URL",
+      "asset_type": "URL wildcard",
       "max_severity": "critical",
-      "priority_reason": "Reported as a critical-eligible Snap internal-services wildcard by public scope mirrors."
-    },
-    {
-      "pattern": "*.sc-corp.net",
-      "asset_type": "reported wildcard / other asset",
-      "max_severity": "critical",
-      "priority_reason": "Reported as critical-eligible by public scope mirrors; asset type representation differs between mirrors and must be confirmed in HackerOne."
+      "priority_reason": "Public scope mirrors classify this as a critical-eligible URL wildcard for Snap internal services."
     },
     {
       "pattern": "accounts.snapchat.com",
       "asset_type": "URL",
       "max_severity": "critical",
-      "priority_reason": "Core account management asset reported critical-eligible by public scope mirrors."
+      "priority_reason": "Core account management website; mirrors classify it critical-eligible."
     },
     {
       "pattern": "app.snapchat.com",
       "asset_type": "URL",
       "max_severity": "critical",
-      "priority_reason": "Core application asset reported critical-eligible by public scope mirrors."
+      "priority_reason": "Main server-side application; mirrors classify it critical-eligible."
     },
     {
       "pattern": "business.snapchat.com",
       "asset_type": "URL",
       "max_severity": "critical",
-      "priority_reason": "Core business application asset reported critical-eligible by public scope mirrors."
+      "priority_reason": "Business Manager; mirrors classify it critical-eligible."
     },
     {
       "pattern": "store.snapchat.com",
       "asset_type": "URL",
       "max_severity": "critical",
-      "priority_reason": "Store asset reported critical-eligible by public scope mirrors."
+      "priority_reason": "Bitmoji merchandise store; mirrors classify it critical-eligible."
     },
     {
       "pattern": "web.snapchat.com",
       "asset_type": "URL",
       "max_severity": "critical",
-      "priority_reason": "Web application asset reported critical-eligible by public scope mirrors."
+      "priority_reason": "Snapchat web application; mirrors classify it critical-eligible."
     },
     {
       "pattern": "lensstudio.snapchat.com",
       "asset_type": "source-code URL host",
       "max_severity": "critical",
-      "priority_reason": "Host associated with the reported https://lensstudio.snapchat.com/api/ source-code scope item; path-level scope must be checked separately."
+      "priority_reason": "Host is associated with the reported https://lensstudio.snapchat.com/api/ source-code scope item. This CT lookup discovers certificate names only and does not establish path authorization."
+    }
+  ],
+  "reference_only_assets": [
+    {
+      "label": "*.sc-corp.net",
+      "asset_type": "Other",
+      "max_severity": "critical",
+      "reason": "Current scope mirrors label this entry as Other rather than URL. It is deliberately excluded from hostname CT queries until its exact scope type and permitted handling are confirmed in HackerOne."
+    },
+    {
+      "label": "Tier A - Core Assets",
+      "asset_type": "Other",
+      "max_severity": "critical",
+      "reason": "Non-host grouping label; not a hostname pattern and not queried."
     }
   ],
   "out_of_scope": [
@@ -63,9 +71,9 @@
       "crt.sh certificate-transparency index"
     ],
     "permitted_operations": [
-      "retrieve public CT metadata",
+      "retrieve public CT metadata for URL-typed scope entries",
       "normalize certificate SAN hostnames",
-      "match against this scope file",
+      "match against explicit URL host patterns",
       "write local JSON and Markdown reports"
     ],
     "prohibited_operations": [
