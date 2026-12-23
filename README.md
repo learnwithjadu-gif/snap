@@ -66,3 +66,11 @@ A label such as `critical` describes the synthetic scenario's modeled impact onl
 - `tools/atheris_fuzz.py`: local coverage-guided parser harness.
 - `tests/`: regression, differential and property tests.
 - `workbench/`: local extracted runtime and persistent state; ignored by Git.
+
+---
+
+## SNAP v4 — Offline Research Runner
+
+A separate v4 offline static-analysis runner is available on the `feature/snap-v4-runner` branch. It accepts sanitized local API contracts, HAR/Postman metadata, and supplied Python/JS/TS source; it has no live-target crawler or exploit executor. It provides a synthetic-only self-test, evidence-backed research leads, semantic contract diffing, SQLite snapshot/triage memory, and Markdown/JSON/SARIF reports.
+
+See [v4/README.md](v4/README.md) and [the one-click GitHub Actions workflow](.github/workflows/snap-v4-runner.yml). SNAP priority scores are not CVSS or exploitability proof; human review remains required.

@@ -1,1 +1,5 @@
 workbench/
+__pycache__/
+*.py[cod]
+engagements/*/reports/
+engagements/*/.snap4/

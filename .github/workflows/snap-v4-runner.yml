@@ -1,0 +1,187 @@
+name: SNAP v4 Offline Research Runner
+
+on:
+  workflow_dispatch:
+    inputs:
+      engagement_dir:
+        description: Repository-relative offline evidence workspace
+        required: true
+        default: engagements/synthetic-demo
+        type: string
+      baseline_ref:
+        description: Local Git ref to compare against (used only in diff mode)
+        required: false
+        default: main
+        type: string
+      mode:
+        description: Research mode
+        required: true
+        default: self-test
+        type: choice
+        options:
+          - self-test
+          - analyze
+          - diff
+  pull_request:
+    paths:
+      - 'engagements/**'
+      - 'v4/**'
+      - '.github/workflows/snap-v4-runner.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: snap-v4-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  offline-research:
+    name: Offline evidence analysis
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      PYTHONUNBUFFERED: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+      PIP_NO_INDEX: '1'
+      SNAP_ENGAGEMENT_DIR: ${{ github.event_name == 'workflow_dispatch' && inputs.engagement_dir || 'engagements/synthetic-demo' }}
+      SNAP_BASELINE_REF: ${{ github.event_name == 'workflow_dispatch' && inputs.baseline_ref || 'main' }}
+      SNAP_MODE: ${{ github.event_name == 'workflow_dispatch' && inputs.mode || 'analyze' }}
+    steps:
+      - name: Checkout repository (read-only)
+        timeout-minutes: 5
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Set up Python 3.12
+        timeout-minutes: 5
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+          check-latest: false
+
+      - name: Mask GitHub-provided token (not used by SNAP)
+        shell: bash
+        env:
+          SNAP_CI_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          if [[ -n "${SNAP_CI_TOKEN:-}" ]]; then
+            printf '::add-mask::%s\n' "$SNAP_CI_TOKEN"
+          fi
+
+      - name: Install SNAP v4 (stdlib-first, no package download)
+        timeout-minutes: 2
+        shell: bash
+        run: |
+          set -euo pipefail
+          cat v4/snap-v4-source.part.* | base64 --decode > "$RUNNER_TEMP/snap-v4-source.tar.xz"
+          echo "ff50302ed5e9a39a0902c1d37340857d78e8a632d334f0a455338f069c02f8b9  $RUNNER_TEMP/snap-v4-source.tar.xz" | sha256sum --check
+          tar -xJf "$RUNNER_TEMP/snap-v4-source.tar.xz" -C "$GITHUB_WORKSPACE"
+          python -m compileall -q v4/snap4
+          mkdir -p "$RUNNER_TEMP/snap4-bin"
+          cat > "$RUNNER_TEMP/snap4-bin/snap4" <<'SH'
+          #!/usr/bin/env bash
+          set -euo pipefail
+          export PYTHONPATH="${GITHUB_WORKSPACE}/v4${PYTHONPATH:+:${PYTHONPATH}}"
+          exec python -m snap4 "$@"
+          SH
+          chmod 0755 "$RUNNER_TEMP/snap4-bin/snap4"
+          echo "$RUNNER_TEMP/snap4-bin" >> "$GITHUB_PATH"
+          export PATH="$RUNNER_TEMP/snap4-bin:$PATH"
+          snap4 --version
+
+      - name: Run SNAP v4 unit and offline-network tests
+        timeout-minutes: 5
+        shell: bash
+        run: |
+          set -euo pipefail
+          PYTHONPATH="$GITHUB_WORKSPACE/v4" python -m unittest discover -s v4/tests -v
+
+      - name: Run synthetic vulnerable-vs-hardened self-test
+        id: selftest
+        timeout-minutes: 3
+        shell: bash
+        run: |
+          set -euo pipefail
+          snap4 self-test | tee "$RUNNER_TEMP/snap4-self-test.json"
+          python - "$RUNNER_TEMP/snap4-self-test.json" <<'PY'
+          import json, sys
+          with open(sys.argv[1], encoding="utf-8") as stream:
+              result = json.load(stream)
+          assert result.get("passed") is True, "SNAP self-test failed"
+          assert result.get("network_attempts") == 0, "Unexpected outbound network attempt"
+          assert result.get("production_targeting") is False
+          PY
+
+      - name: Validate engagement and run analyze/diff
+        id: research
+        timeout-minutes: 7
+        shell: bash
+        run: |
+          set -euo pipefail
+          case "$SNAP_ENGAGEMENT_DIR" in
+            engagements/*) ;;
+            *) echo "engagement_dir must be under engagements/" >&2; exit 2 ;;
+          esac
+          if [[ "$SNAP_ENGAGEMENT_DIR" == *'..'* || "$SNAP_ENGAGEMENT_DIR" == *$'\n'* ]]; then
+            echo "Unsafe engagement_dir" >&2; exit 2
+          fi
+          test -d "$SNAP_ENGAGEMENT_DIR/evidence"
+          case "$SNAP_MODE" in
+            self-test|analyze)
+              snap4 analyze "$SNAP_ENGAGEMENT_DIR" | tee "$RUNNER_TEMP/snap4-result.json"
+              ;;
+            diff)
+              test -n "$SNAP_BASELINE_REF"
+              snap4 diff "$SNAP_ENGAGEMENT_DIR" --baseline-ref "$SNAP_BASELINE_REF" | tee "$RUNNER_TEMP/snap4-result.json"
+              ;;
+            *) echo "Unsupported mode: $SNAP_MODE" >&2; exit 2 ;;
+          esac
+
+      - name: Write executive summary
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          {
+            echo "## SNAP v4 — Offline Research Summary"
+            echo
+            echo "- **Mode:** `$SNAP_MODE`"
+            echo "- **Workspace:** `$SNAP_ENGAGEMENT_DIR`"
+            echo "- **Safety:** zero live target probes; no crawler or exploit execution"
+            if [[ -f "$RUNNER_TEMP/snap4-result.json" ]]; then
+              python - "$RUNNER_TEMP/snap4-result.json" <<'PY'
+          import json, sys
+          with open(sys.argv[1], encoding="utf-8") as stream:
+              result = json.load(stream)
+          counts = result.get("counts", {})
+          print(f"- **Evidence-backed leads:** {result.get('findings', 0)}")
+          print(f"- **New / regressed / resolved:** {counts.get('new', 0)} / {counts.get('regressed', 0)} / {counts.get('resolved', 0)}")
+          print(f"- **Routes inventoried:** {result.get('routes', 0)}")
+          print(f"- **Graph nodes / edges:** {result.get('graph_nodes', 0)} / {result.get('graph_edges', 0)}")
+          print(f"- **Network requests:** {result.get('network_requests', 0)}")
+          for notice in result.get("notices", []):
+              print(f"- **Notice:** {notice}")
+          PY
+            else
+              echo "- Research stage did not produce a result JSON; inspect the failed step logs."
+            fi
+            echo
+            echo "Reports and the SQLite evidence database are attached as a workflow artifact and retained for 14 days."
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload reports and SQLite memory
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: snap-v4-reports-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            ${{ env.SNAP_ENGAGEMENT_DIR }}/reports/latest.md
+            ${{ env.SNAP_ENGAGEMENT_DIR }}/reports/latest.json
+            ${{ env.SNAP_ENGAGEMENT_DIR }}/reports/results.sarif
+            ${{ env.SNAP_ENGAGEMENT_DIR }}/.snap4/research.sqlite3
+          if-no-files-found: warn
+          retention-days: 14
