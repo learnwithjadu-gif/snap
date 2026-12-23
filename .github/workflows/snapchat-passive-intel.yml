@@ -85,11 +85,6 @@ jobs:
         shell: bash
         run: PYTHONPATH="$GITHUB_WORKSPACE/v4" python -m unittest discover -s .github/scripts -p 'test_*.py' -v
 
-      - name: Test bounded Cert Spotter fallback adapter
-        timeout-minutes: 2
-        shell: bash
-        run: PYTHONPATH="$GITHUB_WORKSPACE/v4" python -m unittest discover -s .github/scripts -p 'test_*.py' -v
-
       - name: Run passive certificate-transparency discovery
         id: discovery
         timeout-minutes: 8
