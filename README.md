@@ -74,3 +74,9 @@ A label such as `critical` describes the synthetic scenario's modeled impact onl
 A separate v4 offline static-analysis runner is available on the `feature/snap-v4-runner` branch. It accepts sanitized local API contracts, HAR/Postman metadata, and supplied Python/JS/TS source; it has no live-target crawler or exploit executor. It provides a synthetic-only self-test, evidence-backed research leads, semantic contract diffing, SQLite snapshot/triage memory, and Markdown/JSON/SARIF reports.
 
 See [v4/README.md](v4/README.md) and [the one-click GitHub Actions workflow](.github/workflows/snap-v4-runner.yml). SNAP priority scores are not CVSS or exploitability proof; human review remains required.
+
+## Snapchat Passive Asset Intelligence (SNAP v4)
+
+The optional **SNAP v4 — Snapchat Passive Asset Intelligence** workflow is a manually dispatched, passive certificate-transparency inventory. It queries the public `crt.sh` index for the reviewed scope snapshot in [`engagements/snapchat/scope.json`](engagements/snapchat/scope.json), then writes a priority-ranked candidate hostname inventory. It does not resolve or contact discovered hosts, scan ports, crawl applications, authenticate, fuzz, or exploit.
+
+The checked-in scope list is a dated third-party mirror-derived candidate snapshot, not authoritative authorization. Confirm exact assets and asset types in HackerOne's current Scope tab before any active testing. The 0–100 priority is only an asset-review ordering hint, not CVSS, vulnerability risk, reachability, ownership, or bounty eligibility. See [the passive workflow](.github/workflows/snapchat-passive-intel.yml) and [SNAP v4 documentation](v4/README.md).

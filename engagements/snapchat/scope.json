@@ -1,0 +1,83 @@
+{
+  "program": "Snapchat",
+  "program_url": "https://hackerone.com/snapchat",
+  "scope_snapshot_date": "2026-12-23",
+  "scope_snapshot_note": "Candidate scope snapshot cross-checked against public third-party program mirrors on 2026-12-23. The official public HackerOne page rendered JavaScript without a machine-readable scope response in the current retrieval environment. Confirm every exact entry in the authenticated HackerOne Scope tab before any interaction. This file authorizes passive certificate-transparency metadata lookup only.",
+  "targets": [
+    {
+      "pattern": "*.sc-core.net",
+      "asset_type": "reported wildcard URL",
+      "max_severity": "critical",
+      "priority_reason": "Reported as a critical-eligible Snap internal-services wildcard by public scope mirrors."
+    },
+    {
+      "pattern": "*.sc-corp.net",
+      "asset_type": "reported wildcard / other asset",
+      "max_severity": "critical",
+      "priority_reason": "Reported as critical-eligible by public scope mirrors; asset type representation differs between mirrors and must be confirmed in HackerOne."
+    },
+    {
+      "pattern": "accounts.snapchat.com",
+      "asset_type": "URL",
+      "max_severity": "critical",
+      "priority_reason": "Core account management asset reported critical-eligible by public scope mirrors."
+    },
+    {
+      "pattern": "app.snapchat.com",
+      "asset_type": "URL",
+      "max_severity": "critical",
+      "priority_reason": "Core application asset reported critical-eligible by public scope mirrors."
+    },
+    {
+      "pattern": "business.snapchat.com",
+      "asset_type": "URL",
+      "max_severity": "critical",
+      "priority_reason": "Core business application asset reported critical-eligible by public scope mirrors."
+    },
+    {
+      "pattern": "store.snapchat.com",
+      "asset_type": "URL",
+      "max_severity": "critical",
+      "priority_reason": "Store asset reported critical-eligible by public scope mirrors."
+    },
+    {
+      "pattern": "web.snapchat.com",
+      "asset_type": "URL",
+      "max_severity": "critical",
+      "priority_reason": "Web application asset reported critical-eligible by public scope mirrors."
+    },
+    {
+      "pattern": "lensstudio.snapchat.com",
+      "asset_type": "source-code URL host",
+      "max_severity": "critical",
+      "priority_reason": "Host associated with the reported https://lensstudio.snapchat.com/api/ source-code scope item; path-level scope must be checked separately."
+    }
+  ],
+  "out_of_scope": [
+    "support.snapchat.com",
+    "returns.spectacles.com",
+    "dev.playcanv.as"
+  ],
+  "passive_only": {
+    "sources": [
+      "crt.sh certificate-transparency index"
+    ],
+    "permitted_operations": [
+      "retrieve public CT metadata",
+      "normalize certificate SAN hostnames",
+      "match against this scope file",
+      "write local JSON and Markdown reports"
+    ],
+    "prohibited_operations": [
+      "DNS resolution",
+      "HTTP requests to discovered assets",
+      "TLS handshakes to discovered assets",
+      "port scans",
+      "crawling",
+      "authentication",
+      "fuzzing",
+      "exploitation",
+      "brute force"
+    ]
+  }
+}

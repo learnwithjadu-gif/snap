@@ -68,3 +68,9 @@ Priority scores are deterministic research-priority hints (0–100), not CVSS an
 `self-test` expects a synthetic vulnerable fixture to be detected, a hardened fixture not to be flagged, schema-diff checks to pass, and zero outbound socket calls. Unit tests repeat the offline network guard.
 
 Static evidence is not runtime proof. Findings must be reviewed against omitted framework middleware, API gateways, authorization services, database policies, and actual program scope. Do not commit real engagement evidence, reports, tokens, or personal data to this public repository.
+
+## Snapchat passive asset intelligence
+
+The separate `SNAP v4 — Snapchat Passive Asset Intelligence` workflow is explicitly opt-in. It uses the reviewed candidate list in `engagements/snapchat/scope.json` and requests public certificate-transparency metadata from `crt.sh` only. It does not resolve DNS or contact the discovered hostnames. The workflow requires `confirm_scope_snapshot=true`, masks the GitHub-provided token without using it for research, and uploads a 14-day JSON/Markdown inventory artifact.
+
+The scope list is a dated third-party mirror-derived snapshot. The official HackerOne Scope tab remains authoritative; confirm every asset and asset type there before any active testing. The deterministic 0–100 number is an asset-review priority only, not CVSS, a vulnerability score, a claim of reachability, or bounty eligibility. Core static analysis remains local-file-only; only this opt-in metadata workflow makes outbound requests to `crt.sh`.

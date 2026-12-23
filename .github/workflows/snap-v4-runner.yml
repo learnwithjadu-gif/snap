@@ -78,7 +78,7 @@ jobs:
         run: |
           set -euo pipefail
           cat v4/snap-v4-source.part.* | base64 --decode > "$RUNNER_TEMP/snap-v4-source.tar.xz"
-          echo "ff50302ed5e9a39a0902c1d37340857d78e8a632d334f0a455338f069c02f8b9  $RUNNER_TEMP/snap-v4-source.tar.xz" | sha256sum --check
+          echo "03265b412efa7c33666801879ce76e9862e716625f79865ab5f03595ede7f858  $RUNNER_TEMP/snap-v4-source.tar.xz" | sha256sum --check
           tar -xJf "$RUNNER_TEMP/snap-v4-source.tar.xz" -C "$GITHUB_WORKSPACE"
           python -m compileall -q v4/snap4
           mkdir -p "$RUNNER_TEMP/snap4-bin"

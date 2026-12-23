@@ -1,0 +1,129 @@
+name: SNAP v4 — Snapchat Passive Asset Intelligence
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm_scope_snapshot:
+        description: Review engagements/snapchat/scope.json and confirm passive CT metadata lookups only
+        required: true
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: snap4-snapchat-passive-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  passive-asset-intel:
+    name: Passive CT asset inventory (no target probes)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Require explicit scope acknowledgment
+        shell: bash
+        env:
+          ACKNOWLEDGED: ${{ inputs.confirm_scope_snapshot }}
+        run: |
+          set -euo pipefail
+          [[ "$ACKNOWLEDGED" == "true" ]] || { echo "Review engagements/snapchat/scope.json first." >&2; exit 2; }
+
+      - name: Checkout without persisted credentials
+        timeout-minutes: 5
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # commit-pinned
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Set up Python 3.12
+        timeout-minutes: 5
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # commit-pinned
+        with:
+          python-version: '3.12'
+          check-latest: false
+
+      - name: Mask GitHub token (not used for reconnaissance)
+        shell: bash
+        env:
+          SNAP_CI_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          [[ -z "${SNAP_CI_TOKEN:-}" ]] || printf '::add-mask::%s\n' "$SNAP_CI_TOKEN"
+
+      - name: Verify and install SNAP v4 source
+        timeout-minutes: 2
+        shell: bash
+        run: |
+          set -euo pipefail
+          cat v4/snap-v4-source.part.* | base64 --decode > "$RUNNER_TEMP/snap-v4-source.tar.xz"
+          echo "03265b412efa7c33666801879ce76e9862e716625f79865ab5f03595ede7f858  $RUNNER_TEMP/snap-v4-source.tar.xz" | sha256sum --check
+          tar -xJf "$RUNNER_TEMP/snap-v4-source.tar.xz" -C "$GITHUB_WORKSPACE"
+          python -m compileall -q v4/snap4
+
+      - name: Run unit tests with offline network guard
+        timeout-minutes: 4
+        shell: bash
+        run: PYTHONPATH="$GITHUB_WORKSPACE/v4" python -m unittest discover -s v4/tests -v
+
+      - name: Discover candidate names from public CT metadata
+        id: discovery
+        timeout-minutes: 8
+        shell: bash
+        env:
+          PYTHONPATH: ${{ github.workspace }}/v4
+        run: |
+          set -euo pipefail
+          python -m snap4 passive-discover engagements/snapchat/scope.json \
+            --output-dir "$RUNNER_TEMP/snap4-snapchat-passive" --timeout 25 \
+            | tee "$RUNNER_TEMP/snap4-passive-summary.json"
+          python - "$RUNNER_TEMP/snap4-passive-summary.json" <<'PY'
+          import json, sys
+          with open(sys.argv[1], encoding="utf-8") as handle:
+              result = json.load(handle)
+          assert result["network_policy"]["target_host_requests"] == 0
+          assert result["network_policy"]["dns_lookups"] == 0
+          assert result["network_policy"]["port_scans"] == 0
+          assert result["network_policy"]["http_target_probes"] == 0
+          assert result["network_policy"]["authentication_attempts"] == 0
+          assert result["network_policy"]["exploit_attempts"] == 0
+          assert result["asset_count"] >= 0
+          PY
+
+      - name: Write executive summary
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          {
+            echo "## SNAP v4 — Snapchat Passive Asset Intelligence"
+            echo
+            echo "- **Source:** crt.sh public certificate-transparency metadata only"
+            echo "- **Snapchat target requests:** 0"
+            echo "- **DNS / ports / crawling / auth / exploitation:** disabled"
+            if [[ -f "$RUNNER_TEMP/snap4-passive-summary.json" ]]; then
+              python - "$RUNNER_TEMP/snap4-passive-summary.json" <<'PY'
+          import json, sys
+          with open(sys.argv[1], encoding="utf-8") as handle:
+              data = json.load(handle)
+          print(f"- **Status:** {data['status']}")
+          print(f"- **Candidate hostnames:** {data['asset_count']}")
+          print(f"- **CT lookups:** {data['network_policy']['passive_source_requests']}")
+          print(f"- **CT source errors:** {len(data['query_errors'])}")
+          PY
+            else
+              echo "- Discovery did not produce a summary; inspect the step logs."
+            fi
+            echo
+            echo "> CT names are candidates only; they do not prove live reachability, ownership, vulnerability, or current bounty eligibility."
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload passive asset inventory
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # commit-pinned
+        with:
+          name: snap4-snapchat-passive-assets-${{ github.run_id }}-${{ github.run_attempt }}
+          path: $RUNNER_TEMP/snap4-snapchat-passive/
+          if-no-files-found: warn
+          retention-days: 14
