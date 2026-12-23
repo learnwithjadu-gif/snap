@@ -77,7 +77,7 @@ See [v4/README.md](v4/README.md) and [the one-click GitHub Actions workflow](.gi
 
 ## Snapchat Passive Asset Intelligence (SNAP v4)
 
-The optional **SNAP v4 — Snapchat Passive Asset Intelligence** workflow is a manually dispatched, passive certificate-transparency inventory. It queries the public `crt.sh` index for the reviewed scope snapshot in [`engagements/snapchat/scope.json`](engagements/snapchat/scope.json), then writes a priority-ranked candidate hostname inventory. It does not resolve or contact discovered hosts, scan ports, crawl applications, authenticate, fuzz, or exploit.
+The optional **SNAP v4 — Snapchat Passive Asset Intelligence** workflow uses `crt.sh` first and the SSLMate Cert Spotter API v1 only for failed primary queries. The bounded fallback adapter is [`snapchat-certspotter-fallback.py`](.github/scripts/snapchat-certspotter-fallback.py), tested with mocked responses and fixed to `api.certspotter.com`. It queries public certificate-transparency metadata for the reviewed scope snapshot in [`engagements/snapchat/scope.json`](engagements/snapchat/scope.json), then writes a priority-ranked candidate hostname inventory. It does not resolve or contact discovered hosts, scan ports, crawl applications, authenticate, fuzz, or exploit.
 
 The checked-in scope list is a dated third-party mirror-derived candidate snapshot, not authoritative authorization. Confirm exact assets and asset types in HackerOne's current Scope tab before any active testing. The 0–100 priority is only an asset-review ordering hint, not CVSS, vulnerability risk, reachability, ownership, or bounty eligibility. See [the passive workflow](.github/workflows/snapchat-passive-intel.yml) and [SNAP v4 documentation](v4/README.md).
 
