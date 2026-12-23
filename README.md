@@ -66,3 +66,21 @@ A label such as `critical` describes the synthetic scenario's modeled impact onl
 - `tools/atheris_fuzz.py`: local coverage-guided parser harness.
 - `tests/`: regression, differential and property tests.
 - `workbench/`: local extracted runtime and persistent state; ignored by Git.
+
+---
+
+## SNAP v4 — Offline Research Runner
+
+A separate v4 offline static-analysis runner is available on the `feature/snap-v4-runner` branch. It accepts sanitized local API contracts, HAR/Postman metadata, and supplied Python/JS/TS source; it has no live-target crawler or exploit executor. It provides a synthetic-only self-test, evidence-backed research leads, semantic contract diffing, SQLite snapshot/triage memory, and Markdown/JSON/SARIF reports.
+
+See [v4/README.md](v4/README.md) and [the one-click GitHub Actions workflow](.github/workflows/snap-v4-runner.yml). SNAP priority scores are not CVSS or exploitability proof; human review remains required.
+
+## SNAP v5 — Three-hour passive archive research
+
+The prior Snapchat CT workflow was an **asset inventory**, not a vulnerability hunter. SNAP v5 adds a separate bounded research job that searches public Common Crawl and Internet Archive indexes for archived JavaScript, source maps, GraphQL/Protobuf schemas, and OpenAPI/Swagger-style files, then analyses retrieved archived content locally.
+
+The default push-triggered run has a **170-minute research budget** and a **180-minute GitHub job cap** to reserve time for final reports and artifact upload. It processes the seven scope-allowlisted Critical URL/source-code definitions only; Lens Studio is restricted to the exact `/api/up` path. The current scope snapshot retains 40 program entries for reference. The `*.sc-corp.net` entry is excluded from URL queries because it is typed `Other`.
+
+The engine contacts only fixed public archive-provider hosts. It does not resolve or connect to Snapchat production hosts, send application requests, authenticate, fuzz, mutate state, or execute exploits. It stores hashes, capture metadata, line locations and redacted lead descriptions, not raw archived source or secret values. Candidate scores are review hints, not CVSS. **No Critical finding is promised**; each lead requires source review and separately authorized, minimal validation.
+
+See [SNAP v5 workflow](.github/workflows/snapchat-archive-research.yml), [scope snapshot](engagements/snapchat/scope.json), and [v5 research notes](v4/README.md).
