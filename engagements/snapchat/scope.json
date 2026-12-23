@@ -68,7 +68,8 @@
   ],
   "passive_only": {
     "sources": [
-      "crt.sh certificate-transparency index"
+      "crt.sh certificate-transparency index (primary)",
+      "SSLMate Cert Spotter API v1 (fallback for failed crt.sh queries)"
     ],
     "permitted_operations": [
       "retrieve public CT metadata for URL-typed scope entries",
