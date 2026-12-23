@@ -75,7 +75,7 @@ jobs:
           ARCHIVE="$RUNNER_TEMP/snapchat-archive-v5.tar.gz"
           OUT="$RUNNER_TEMP/snap-v5-src"
           echo "34bbe406afbd189e31fcd606543a1a1415393e8c9ca8668cf80a3e5d210fd1e4  $ARCHIVE" > "$RUNNER_TEMP/archive.sha256"
-          base64 --decode .github/research/snapchat-archive-v5.tar.gz.b64 > "$ARCHIVE"
+          cp .github/research/snapchat-archive-v5.tar.gz "$ARCHIVE"
           sha256sum --check "$RUNNER_TEMP/archive.sha256"
           python - "$ARCHIVE" <<'PY'
           import sys, tarfile
