@@ -2,91 +2,684 @@
   "program": "Snapchat",
   "program_url": "https://hackerone.com/snapchat",
   "scope_snapshot_date": "2026-12-23",
-  "scope_snapshot_note": "Candidate scope snapshot cross-checked against third-party public program mirrors on 2026-12-23. The public HackerOne page is JavaScript-rendered in this retrieval environment; confirm all exact entries and asset types in the authenticated HackerOne Scope tab before any interaction. Only entries classified as URL hosts are queried by the passive CT module. Other/source-code asset labels are retained for manual review, not treated as URL wildcard authorization.",
+  "scope_source": "Public program policy/scope mirror snapshot cross-checked against current third-party scope indexes on 2026-12-23. The authenticated HackerOne Scope tab is authoritative and must be checked immediately before any live testing.",
+  "scope_snapshot_note": "40 program entries retained with type and maximum severity. The archive audit focuses only on the seven Critical URL/source-code patterns in targets. Non-critical URL assets and non-URL entries remain documented but are not scanned in this run.",
+  "all_program_assets": [
+    {
+      "asset_identifier": "accounts.snapchat.com",
+      "asset_type": "URL",
+      "max_severity": "critical",
+      "note": "Core account-management website",
+      "bounty_eligible": true
+    },
+    {
+      "asset_identifier": "ads.snapchat.com",
+      "asset_type": "URL",
+      "max_severity": "high",
+      "note": "Ads website",
+      "bounty_eligible": true
+    },
+    {
+      "asset_identifier": "app.snapchat.com",
+      "asset_type": "URL",
+      "max_severity": "critical",
+      "note": "Main server-side application",
+      "bounty_eligible": true
+    },
+    {
+      "asset_identifier": "blog.playcanvas.com",
+      "asset_type": "URL",
+      "max_severity": "medium",
+      "note": "PlayCanvas blog",
+      "bounty_eligible": true
+    },
+    {
+      "asset_identifier": "businesshelp.snapchat.com",
+      "asset_type": "URL",
+      "max_severity": "high",
+      "note": "Business help website",
+      "bounty_eligible": true
+    },
+    {
+      "asset_identifier": "business.snapchat.com",
+      "asset_type": "URL",
+      "max_severity": "critical",
+      "note": "Business Manager",
+      "bounty_eligible": true
+    },
+    {
+      "asset_identifier": "code.playcanvas.com",
+      "asset_type": "URL",
+      "max_severity": "medium",
+      "note": "PlayCanvas code site",
+      "bounty_eligible": true
+    },
+    {
+      "asset_identifier": "create.snapchat.com",
+      "asset_type": "URL",
+      "max_severity": "high",
+      "note": "Create website",
+      "bounty_eligible": true
+    },
+    {
+      "asset_identifier": "developer.playcanvas.com",
+      "asset_type": "URL",
+      "max_severity": "medium",
+      "note": "PlayCanvas developer site",
+      "bounty_eligible": true
+    },
+    {
+      "asset_identifier": "forum.playcanvas.com",
+      "asset_type": "URL",
+      "max_severity": "medium",
+      "note": "PlayCanvas forum",
+      "bounty_eligible": true
+    },
+    {
+      "asset_identifier": "geofilters.snapchat.com",
+      "asset_type": "URL",
+      "max_severity": "high",
+      "note": "Geofilters application",
+      "bounty_eligible": true
+    },
+    {
+      "asset_identifier": "kit.snapchat.com",
+      "asset_type": "URL",
+      "max_severity": "high",
+      "note": "Snap Kit web application and SDK",
+      "bounty_eligible": true
+    },
+    {
+      "asset_identifier": "launch.playcanvas.com",
+      "asset_type": "URL",
+      "max_severity": "medium",
+      "note": "PlayCanvas launch site",
+      "bounty_eligible": true
+    },
+    {
+      "asset_identifier": "login.playcanvas.com",
+      "asset_type": "URL",
+      "max_severity": "medium",
+      "note": "PlayCanvas login site",
+      "bounty_eligible": true
+    },
+    {
+      "asset_identifier": "map.snapchat.com",
+      "asset_type": "URL",
+      "max_severity": "low",
+      "note": "Snap Map website",
+      "bounty_eligible": true
+    },
+    {
+      "asset_identifier": "msg.playcanvas.com",
+      "asset_type": "URL",
+      "max_severity": "medium",
+      "note": "PlayCanvas messaging site",
+      "bounty_eligible": true
+    },
+    {
+      "asset_identifier": "my.snapchat.com",
+      "asset_type": "URL",
+      "max_severity": "high",
+      "note": "Snapchat account website",
+      "bounty_eligible": true
+    },
+    {
+      "asset_identifier": "playcanv.as",
+      "asset_type": "URL",
+      "max_severity": "medium",
+      "note": "PlayCanvas site",
+      "bounty_eligible": true
+    },
+    {
+      "asset_identifier": "playcanvas.com",
+      "asset_type": "URL",
+      "max_severity": "medium",
+      "note": "PlayCanvas site",
+      "bounty_eligible": true
+    },
+    {
+      "asset_identifier": "relay.playcanvas.com",
+      "asset_type": "URL",
+      "max_severity": "medium",
+      "note": "PlayCanvas relay",
+      "bounty_eligible": true
+    },
+    {
+      "asset_identifier": "rt.playcanvas.com",
+      "asset_type": "URL",
+      "max_severity": "medium",
+      "note": "PlayCanvas real-time service",
+      "bounty_eligible": true
+    },
+    {
+      "asset_identifier": "scan.snapchat.com",
+      "asset_type": "URL",
+      "max_severity": "low",
+      "note": "Snapcode creation site",
+      "bounty_eligible": true
+    },
+    {
+      "asset_identifier": "snappublisher.snapchat.com",
+      "asset_type": "URL",
+      "max_severity": "high",
+      "note": "Snap Publisher",
+      "bounty_eligible": true
+    },
+    {
+      "asset_identifier": "spectacles.com",
+      "asset_type": "URL",
+      "max_severity": "low",
+      "note": "Spectacles purchase website; device/hardware itself excluded",
+      "bounty_eligible": true
+    },
+    {
+      "asset_identifier": "store.playcanvas.com",
+      "asset_type": "URL",
+      "max_severity": "medium",
+      "note": "PlayCanvas store",
+      "bounty_eligible": true
+    },
+    {
+      "asset_identifier": "store.snapchat.com",
+      "asset_type": "URL",
+      "max_severity": "critical",
+      "note": "Bitmoji merchandise store",
+      "bounty_eligible": true
+    },
+    {
+      "asset_identifier": "story.snapchat.com",
+      "asset_type": "URL",
+      "max_severity": "low",
+      "note": "Stories website",
+      "bounty_eligible": true
+    },
+    {
+      "asset_identifier": "web.snapchat.com",
+      "asset_type": "URL",
+      "max_severity": "critical",
+      "note": "Snapchat web application",
+      "bounty_eligible": true
+    },
+    {
+      "asset_identifier": "www.bitmoji.com",
+      "asset_type": "URL",
+      "max_severity": "medium",
+      "note": "Bitmoji site",
+      "bounty_eligible": true
+    },
+    {
+      "asset_identifier": "www.bitstrips.com",
+      "asset_type": "URL",
+      "max_severity": "medium",
+      "note": "Bitstrips site",
+      "bounty_eligible": true
+    },
+    {
+      "asset_identifier": "*.sc-core.net",
+      "asset_type": "URL wildcard",
+      "max_severity": "critical",
+      "note": "Snap internal services",
+      "bounty_eligible": true
+    },
+    {
+      "asset_identifier": "*.sc-corp.net",
+      "asset_type": "Other",
+      "max_severity": "critical",
+      "note": "Other-type asset; not treated as a URL wildcard",
+      "bounty_eligible": true
+    },
+    {
+      "asset_identifier": "Lens Studio",
+      "asset_type": "Binary",
+      "max_severity": "medium",
+      "note": "Lens Studio desktop application",
+      "bounty_eligible": true
+    },
+    {
+      "asset_identifier": "https://lensstudio.snapchat.com/api/up",
+      "asset_type": "Source code",
+      "max_severity": "critical",
+      "note": "Source-code scope item; archive queries restricted to this exact path",
+      "bounty_eligible": true
+    },
+    {
+      "asset_identifier": "Tier A - Core Assets",
+      "asset_type": "Other",
+      "max_severity": "critical",
+      "note": "Grouping label, not a hostname",
+      "bounty_eligible": true
+    },
+    {
+      "asset_identifier": "Tier B - Non Core (Bitmoji, Playcanvas)",
+      "asset_type": "Other",
+      "max_severity": "medium",
+      "note": "Grouping label, not a hostname",
+      "bounty_eligible": true
+    },
+    {
+      "asset_identifier": "com.snapchat.android",
+      "asset_type": "Android",
+      "max_severity": "critical",
+      "note": "Snapchat Android application",
+      "bounty_eligible": true
+    },
+    {
+      "asset_identifier": "com.bitstrips.imoji (Android)",
+      "asset_type": "Android",
+      "max_severity": "medium",
+      "note": "Bitmoji Android application",
+      "bounty_eligible": true
+    },
+    {
+      "asset_identifier": "com.bitstrips.imoji (iOS)",
+      "asset_type": "iOS",
+      "max_severity": "medium",
+      "note": "Bitmoji iOS application",
+      "bounty_eligible": true
+    },
+    {
+      "asset_identifier": "com.toyopagroup.picaboo",
+      "asset_type": "iOS",
+      "max_severity": "high",
+      "note": "Snapchat iOS application",
+      "bounty_eligible": true
+    }
+  ],
   "targets": [
     {
       "pattern": "*.sc-core.net",
       "asset_type": "URL wildcard",
       "max_severity": "critical",
-      "priority_reason": "Public scope mirrors classify this as a critical-eligible URL wildcard for Snap internal services."
+      "path_scope": "/*",
+      "priority_reason": "Snap's internal services wildcard; max severity Critical."
     },
     {
       "pattern": "accounts.snapchat.com",
       "asset_type": "URL",
       "max_severity": "critical",
-      "priority_reason": "Core account management website; mirrors classify it critical-eligible."
+      "path_scope": "/*",
+      "priority_reason": "Core account-management website."
     },
     {
       "pattern": "app.snapchat.com",
       "asset_type": "URL",
       "max_severity": "critical",
-      "priority_reason": "Main server-side application; mirrors classify it critical-eligible."
+      "path_scope": "/*",
+      "priority_reason": "Main server-side application."
     },
     {
       "pattern": "business.snapchat.com",
       "asset_type": "URL",
       "max_severity": "critical",
-      "priority_reason": "Business Manager; mirrors classify it critical-eligible."
+      "path_scope": "/*",
+      "priority_reason": "Business Manager."
     },
     {
       "pattern": "store.snapchat.com",
       "asset_type": "URL",
       "max_severity": "critical",
-      "priority_reason": "Bitmoji merchandise store; mirrors classify it critical-eligible."
+      "path_scope": "/*",
+      "priority_reason": "Bitmoji merchandise store."
     },
     {
       "pattern": "web.snapchat.com",
       "asset_type": "URL",
       "max_severity": "critical",
-      "priority_reason": "Snapchat web application; mirrors classify it critical-eligible."
+      "path_scope": "/*",
+      "priority_reason": "Snapchat web application."
     },
     {
       "pattern": "lensstudio.snapchat.com",
       "asset_type": "source-code URL host",
       "max_severity": "critical",
-      "priority_reason": "Host is associated with the reported https://lensstudio.snapchat.com/api/ source-code scope item. This CT lookup discovers certificate names only and does not establish path authorization."
+      "path_scope": "/api/up",
+      "priority_reason": "Source-code item is path-scoped to https://lensstudio.snapchat.com/api/up; not a general host authorization."
     }
   ],
   "reference_only_assets": [
     {
-      "label": "*.sc-corp.net",
-      "asset_type": "Other",
-      "max_severity": "critical",
-      "reason": "Current scope mirrors label this entry as Other rather than URL. It is deliberately excluded from hostname CT queries until its exact scope type and permitted handling are confirmed in HackerOne."
+      "asset_identifier": "ads.snapchat.com",
+      "asset_type": "URL",
+      "max_severity": "high",
+      "note": "Ads website",
+      "bounty_eligible": true,
+      "reference_only_for_current_run": true
     },
     {
-      "label": "Tier A - Core Assets",
+      "asset_identifier": "blog.playcanvas.com",
+      "asset_type": "URL",
+      "max_severity": "medium",
+      "note": "PlayCanvas blog",
+      "bounty_eligible": true,
+      "reference_only_for_current_run": true
+    },
+    {
+      "asset_identifier": "businesshelp.snapchat.com",
+      "asset_type": "URL",
+      "max_severity": "high",
+      "note": "Business help website",
+      "bounty_eligible": true,
+      "reference_only_for_current_run": true
+    },
+    {
+      "asset_identifier": "code.playcanvas.com",
+      "asset_type": "URL",
+      "max_severity": "medium",
+      "note": "PlayCanvas code site",
+      "bounty_eligible": true,
+      "reference_only_for_current_run": true
+    },
+    {
+      "asset_identifier": "create.snapchat.com",
+      "asset_type": "URL",
+      "max_severity": "high",
+      "note": "Create website",
+      "bounty_eligible": true,
+      "reference_only_for_current_run": true
+    },
+    {
+      "asset_identifier": "developer.playcanvas.com",
+      "asset_type": "URL",
+      "max_severity": "medium",
+      "note": "PlayCanvas developer site",
+      "bounty_eligible": true,
+      "reference_only_for_current_run": true
+    },
+    {
+      "asset_identifier": "forum.playcanvas.com",
+      "asset_type": "URL",
+      "max_severity": "medium",
+      "note": "PlayCanvas forum",
+      "bounty_eligible": true,
+      "reference_only_for_current_run": true
+    },
+    {
+      "asset_identifier": "geofilters.snapchat.com",
+      "asset_type": "URL",
+      "max_severity": "high",
+      "note": "Geofilters application",
+      "bounty_eligible": true,
+      "reference_only_for_current_run": true
+    },
+    {
+      "asset_identifier": "kit.snapchat.com",
+      "asset_type": "URL",
+      "max_severity": "high",
+      "note": "Snap Kit web application and SDK",
+      "bounty_eligible": true,
+      "reference_only_for_current_run": true
+    },
+    {
+      "asset_identifier": "launch.playcanvas.com",
+      "asset_type": "URL",
+      "max_severity": "medium",
+      "note": "PlayCanvas launch site",
+      "bounty_eligible": true,
+      "reference_only_for_current_run": true
+    },
+    {
+      "asset_identifier": "login.playcanvas.com",
+      "asset_type": "URL",
+      "max_severity": "medium",
+      "note": "PlayCanvas login site",
+      "bounty_eligible": true,
+      "reference_only_for_current_run": true
+    },
+    {
+      "asset_identifier": "map.snapchat.com",
+      "asset_type": "URL",
+      "max_severity": "low",
+      "note": "Snap Map website",
+      "bounty_eligible": true,
+      "reference_only_for_current_run": true
+    },
+    {
+      "asset_identifier": "msg.playcanvas.com",
+      "asset_type": "URL",
+      "max_severity": "medium",
+      "note": "PlayCanvas messaging site",
+      "bounty_eligible": true,
+      "reference_only_for_current_run": true
+    },
+    {
+      "asset_identifier": "my.snapchat.com",
+      "asset_type": "URL",
+      "max_severity": "high",
+      "note": "Snapchat account website",
+      "bounty_eligible": true,
+      "reference_only_for_current_run": true
+    },
+    {
+      "asset_identifier": "playcanv.as",
+      "asset_type": "URL",
+      "max_severity": "medium",
+      "note": "PlayCanvas site",
+      "bounty_eligible": true,
+      "reference_only_for_current_run": true
+    },
+    {
+      "asset_identifier": "playcanvas.com",
+      "asset_type": "URL",
+      "max_severity": "medium",
+      "note": "PlayCanvas site",
+      "bounty_eligible": true,
+      "reference_only_for_current_run": true
+    },
+    {
+      "asset_identifier": "relay.playcanvas.com",
+      "asset_type": "URL",
+      "max_severity": "medium",
+      "note": "PlayCanvas relay",
+      "bounty_eligible": true,
+      "reference_only_for_current_run": true
+    },
+    {
+      "asset_identifier": "rt.playcanvas.com",
+      "asset_type": "URL",
+      "max_severity": "medium",
+      "note": "PlayCanvas real-time service",
+      "bounty_eligible": true,
+      "reference_only_for_current_run": true
+    },
+    {
+      "asset_identifier": "scan.snapchat.com",
+      "asset_type": "URL",
+      "max_severity": "low",
+      "note": "Snapcode creation site",
+      "bounty_eligible": true,
+      "reference_only_for_current_run": true
+    },
+    {
+      "asset_identifier": "snappublisher.snapchat.com",
+      "asset_type": "URL",
+      "max_severity": "high",
+      "note": "Snap Publisher",
+      "bounty_eligible": true,
+      "reference_only_for_current_run": true
+    },
+    {
+      "asset_identifier": "spectacles.com",
+      "asset_type": "URL",
+      "max_severity": "low",
+      "note": "Spectacles purchase website; device/hardware itself excluded",
+      "bounty_eligible": true,
+      "reference_only_for_current_run": true
+    },
+    {
+      "asset_identifier": "store.playcanvas.com",
+      "asset_type": "URL",
+      "max_severity": "medium",
+      "note": "PlayCanvas store",
+      "bounty_eligible": true,
+      "reference_only_for_current_run": true
+    },
+    {
+      "asset_identifier": "story.snapchat.com",
+      "asset_type": "URL",
+      "max_severity": "low",
+      "note": "Stories website",
+      "bounty_eligible": true,
+      "reference_only_for_current_run": true
+    },
+    {
+      "asset_identifier": "www.bitmoji.com",
+      "asset_type": "URL",
+      "max_severity": "medium",
+      "note": "Bitmoji site",
+      "bounty_eligible": true,
+      "reference_only_for_current_run": true
+    },
+    {
+      "asset_identifier": "www.bitstrips.com",
+      "asset_type": "URL",
+      "max_severity": "medium",
+      "note": "Bitstrips site",
+      "bounty_eligible": true,
+      "reference_only_for_current_run": true
+    },
+    {
+      "asset_identifier": "*.sc-corp.net",
       "asset_type": "Other",
       "max_severity": "critical",
-      "reason": "Non-host grouping label; not a hostname pattern and not queried."
+      "note": "Other-type asset; not treated as a URL wildcard",
+      "bounty_eligible": true,
+      "reference_only_for_current_run": true
+    },
+    {
+      "asset_identifier": "Lens Studio",
+      "asset_type": "Binary",
+      "max_severity": "medium",
+      "note": "Lens Studio desktop application",
+      "bounty_eligible": true,
+      "reference_only_for_current_run": true
+    },
+    {
+      "asset_identifier": "Tier A - Core Assets",
+      "asset_type": "Other",
+      "max_severity": "critical",
+      "note": "Grouping label, not a hostname",
+      "bounty_eligible": true,
+      "reference_only_for_current_run": true
+    },
+    {
+      "asset_identifier": "Tier B - Non Core (Bitmoji, Playcanvas)",
+      "asset_type": "Other",
+      "max_severity": "medium",
+      "note": "Grouping label, not a hostname",
+      "bounty_eligible": true,
+      "reference_only_for_current_run": true
+    },
+    {
+      "asset_identifier": "com.snapchat.android",
+      "asset_type": "Android",
+      "max_severity": "critical",
+      "note": "Snapchat Android application",
+      "bounty_eligible": true,
+      "reference_only_for_current_run": true
+    },
+    {
+      "asset_identifier": "com.bitstrips.imoji (Android)",
+      "asset_type": "Android",
+      "max_severity": "medium",
+      "note": "Bitmoji Android application",
+      "bounty_eligible": true,
+      "reference_only_for_current_run": true
+    },
+    {
+      "asset_identifier": "com.bitstrips.imoji (iOS)",
+      "asset_type": "iOS",
+      "max_severity": "medium",
+      "note": "Bitmoji iOS application",
+      "bounty_eligible": true,
+      "reference_only_for_current_run": true
+    },
+    {
+      "asset_identifier": "com.toyopagroup.picaboo",
+      "asset_type": "iOS",
+      "max_severity": "high",
+      "note": "Snapchat iOS application",
+      "bounty_eligible": true,
+      "reference_only_for_current_run": true
     }
   ],
   "out_of_scope": [
-    "support.snapchat.com",
-    "returns.spectacles.com",
-    "dev.playcanv.as"
+    {
+      "asset_identifier": "Spectacles",
+      "asset_type": "Other"
+    },
+    {
+      "asset_identifier": "Spectacles charging case",
+      "asset_type": "Other"
+    },
+    {
+      "asset_identifier": "dev.playcanv.as",
+      "asset_type": "URL"
+    },
+    {
+      "asset_identifier": "dev*.playcanvas.com",
+      "asset_type": "URL wildcard"
+    },
+    {
+      "asset_identifier": "returns.spectacles.com",
+      "asset_type": "URL"
+    },
+    {
+      "asset_identifier": "support.snapchat.com",
+      "asset_type": "URL"
+    }
   ],
+  "program_rules": {
+    "test_only_owned_test_accounts": true,
+    "no_access_or_tampering_with_other_users_data": true,
+    "no_automated_tools_that_generate_significant_traffic_or_may_impair_services": true,
+    "stop_and_notify_if_personal_or_snap_data_is_inadvertently_accessed": true,
+    "no_vendor_integrations_as_standalone_findings": true,
+    "low_impact_open_redirect_and_generic_stack_trace_not_qualifying": true,
+    "safe_harbor": "Full safe-harbor wording is represented in the public program policy snapshot; current authenticated HackerOne terms take precedence."
+  },
   "passive_only": {
     "sources": [
-      "crt.sh certificate-transparency index (primary)",
-      "SSLMate Cert Spotter API v1 (fallback for failed crt.sh queries)"
+      "crt.sh certificate-transparency index",
+      "SSLMate Cert Spotter API v1",
+      "Common Crawl CDX/WARC archives",
+      "Internet Archive Wayback CDX"
     ],
     "permitted_operations": [
-      "retrieve public CT metadata for URL-typed scope entries",
-      "normalize certificate SAN hostnames",
-      "match against explicit URL host patterns",
-      "write local JSON and Markdown reports"
+      "query public historical archive indexes",
+      "retrieve archived static JavaScript/module/source-map records from archive providers",
+      "analyse archived code locally without executing it",
+      "match archived records against exact critical scope entries",
+      "write redacted JSON/Markdown evidence reports"
     ],
     "prohibited_operations": [
-      "DNS resolution",
-      "HTTP requests to discovered assets",
-      "TLS handshakes to discovered assets",
+      "any HTTP/TLS request to Snapchat production hosts",
+      "DNS resolution of discovered Snapchat hosts",
       "port scans",
-      "crawling",
-      "authentication",
+      "live crawling",
+      "login/authentication",
+      "state-changing requests",
       "fuzzing",
-      "exploitation",
-      "brute force"
+      "brute force",
+      "exploit execution",
+      "collection of customer/personal data",
+      "use of credentials or tokens found in archives"
     ]
+  },
+  "run_focus": {
+    "severity": "critical",
+    "maximum_minutes": 180,
+    "early_stop_when_archive_work_queue_exhausted": true,
+    "no_idle_waiting": true,
+    "targets": [
+      "*.sc-core.net",
+      "accounts.snapchat.com",
+      "app.snapchat.com",
+      "business.snapchat.com",
+      "store.snapchat.com",
+      "web.snapchat.com",
+      "lensstudio.snapchat.com"
+    ],
+    "archive_only": true
   }
 }

@@ -75,10 +75,12 @@ A separate v4 offline static-analysis runner is available on the `feature/snap-v
 
 See [v4/README.md](v4/README.md) and [the one-click GitHub Actions workflow](.github/workflows/snap-v4-runner.yml). SNAP priority scores are not CVSS or exploitability proof; human review remains required.
 
-## Snapchat Passive Asset Intelligence (SNAP v4)
+## SNAP v5 — Three-hour passive archive research
 
-The optional **SNAP v4 — Snapchat Passive Asset Intelligence** workflow uses `crt.sh` first and the SSLMate Cert Spotter API v1 only for failed primary queries. The bounded fallback adapter is [`snapchat-certspotter-fallback.py`](.github/scripts/snapchat-certspotter-fallback.py), tested with mocked responses and fixed to `api.certspotter.com`. It queries public certificate-transparency metadata for the reviewed scope snapshot in [`engagements/snapchat/scope.json`](engagements/snapchat/scope.json), then writes a priority-ranked candidate hostname inventory. It does not resolve or contact discovered hosts, scan ports, crawl applications, authenticate, fuzz, or exploit.
+The prior Snapchat CT workflow was an **asset inventory**, not a vulnerability hunter. SNAP v5 adds a separate bounded research job that searches public Common Crawl and Internet Archive indexes for archived JavaScript, source maps, GraphQL/Protobuf schemas, and OpenAPI/Swagger-style files, then analyses retrieved archived content locally.
 
-The checked-in scope list is a dated third-party mirror-derived candidate snapshot, not authoritative authorization. Confirm exact assets and asset types in HackerOne's current Scope tab before any active testing. The 0–100 priority is only an asset-review ordering hint, not CVSS, vulnerability risk, reachability, ownership, or bounty eligibility. See [the passive workflow](.github/workflows/snapchat-passive-intel.yml) and [SNAP v4 documentation](v4/README.md).
+The default push-triggered run has a **170-minute research budget** and a **180-minute GitHub job cap** to reserve time for final reports and artifact upload. It processes the seven scope-allowlisted Critical URL/source-code definitions only; Lens Studio is restricted to the exact `/api/up` path. The current scope snapshot retains 40 program entries for reference. The `*.sc-corp.net` entry is excluded from URL queries because it is typed `Other`.
 
-**Host-scope filter:** the current public mirror labels `*.sc-corp.net` as asset type `Other`, not URL. SNAP stores that entry under `reference_only_assets` and does not issue a CT hostname query for it until its exact type/handling is confirmed in HackerOne. `*.sc-core.net` remains the only wildcard queried as a URL host.
+The engine contacts only fixed public archive-provider hosts. It does not resolve or connect to Snapchat production hosts, send application requests, authenticate, fuzz, mutate state, or execute exploits. It stores hashes, capture metadata, line locations and redacted lead descriptions, not raw archived source or secret values. Candidate scores are review hints, not CVSS. **No Critical finding is promised**; each lead requires source review and separately authorized, minimal validation.
+
+See [SNAP v5 workflow](.github/workflows/snapchat-archive-research.yml), [scope snapshot](engagements/snapchat/scope.json), and [v5 research notes](v4/README.md).

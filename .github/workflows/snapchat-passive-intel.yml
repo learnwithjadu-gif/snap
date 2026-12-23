@@ -8,13 +8,6 @@ on:
         required: true
         type: boolean
         default: false
-  pull_request:
-    paths:
-      - 'engagements/snapchat/scope.json'
-      - 'v4/snap-v4-source.part.*'
-      - '.github/workflows/snapchat-passive-intel.yml'
-      - '.github/scripts/**'
-      - '.github/scripts/**'
 
 permissions:
   contents: read

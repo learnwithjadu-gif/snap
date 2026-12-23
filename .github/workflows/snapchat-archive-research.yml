@@ -1,0 +1,172 @@
+name: SNAP v5 — 3-hour Snapchat Archive Research
+
+on:
+  push:
+    branches:
+      - feature/snap-v4-runner
+    paths:
+      - 'engagements/snapchat/scope.json'
+      - '.github/research/snapchat-archive-v5.tar.gz'
+      - '.github/workflows/snapchat-archive-research.yml'
+  workflow_dispatch:
+    inputs:
+      confirm_archive_only:
+        description: Confirm this run is archive-only and will not contact Snapchat production hosts
+        required: true
+        type: boolean
+        default: false
+      budget_minutes:
+        description: Maximum analysis time; up to 10 additional minutes are reserved for report upload
+        required: true
+        type: choice
+        options:
+          - '30'
+          - '60'
+          - '120'
+          - '170'
+        default: '170'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: snap-v5-archive-research-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  archive-research:
+    name: 170-minute passive archive and static-source research
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    env:
+      PYTHONUNBUFFERED: '1'
+    steps:
+      - name: Require archive-only acknowledgment for manual runs
+        if: github.event_name == 'workflow_dispatch'
+        shell: bash
+        env:
+          ACKNOWLEDGED: ${{ inputs.confirm_archive_only }}
+        run: |
+          set -euo pipefail
+          if [[ "$ACKNOWLEDGED" != "true" ]]; then
+            echo "Set confirm_archive_only=true only after reviewing this archive-only workflow." >&2
+            exit 2
+          fi
+
+      - name: Checkout repository without persisted credentials
+        timeout-minutes: 5
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Set up Python 3.12
+        timeout-minutes: 5
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+          check-latest: false
+
+      - name: Verify and safely unpack SNAP v5 archive engine
+        timeout-minutes: 3
+        shell: bash
+        run: |
+          set -euo pipefail
+          ARCHIVE="$RUNNER_TEMP/snapchat-archive-v5.tar.gz"
+          OUT="$RUNNER_TEMP/snap-v5-src"
+          echo "34bbe406afbd189e31fcd606543a1a1415393e8c9ca8668cf80a3e5d210fd1e4  $ARCHIVE" > "$RUNNER_TEMP/archive.sha256"
+          base64 --decode .github/research/snapchat-archive-v5.tar.gz.b64 > "$ARCHIVE"
+          sha256sum --check "$RUNNER_TEMP/archive.sha256"
+          python - "$ARCHIVE" <<'PY'
+          import sys, tarfile
+          from pathlib import PurePosixPath
+          with tarfile.open(sys.argv[1], "r:gz") as archive:
+              members = archive.getmembers()
+              if not members:
+                  raise SystemExit("empty SNAP archive")
+              for member in members:
+                  path = PurePosixPath(member.name)
+                  if path.is_absolute() or ".." in path.parts:
+                      raise SystemExit(f"unsafe archive member: {member.name}")
+                  if not member.name.startswith("./.github/scripts/"):
+                      raise SystemExit(f"unexpected archive path: {member.name}")
+                  if not (member.isfile() or member.isdir()):
+                      raise SystemExit(f"unsupported archive object: {member.name}")
+          PY
+          mkdir -p "$OUT"
+          tar -xzf "$ARCHIVE" -C "$OUT"
+          python -m py_compile "$OUT"/.github/scripts/*.py
+
+      - name: Run SNAP v5 unit and safety regression tests
+        timeout-minutes: 5
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m unittest discover \
+            -s "$RUNNER_TEMP/snap-v5-src/.github/scripts" \
+            -p 'test_snapchat_archive_audit_v5.py' -v
+
+      - name: Run passive archive research
+        id: research
+        timeout-minutes: 177
+        shell: bash
+        env:
+          BUDGET_MINUTES: ${{ github.event_name == 'workflow_dispatch' && inputs.budget_minutes || '170' }}
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/snapchat-archive-audit"
+          python "$RUNNER_TEMP/snap-v5-src/.github/scripts/snapchat_archive_audit_v5.py" \
+            --scope engagements/snapchat/scope.json \
+            --output-dir "$RUNNER_TEMP/snapchat-archive-audit" \
+            --budget-minutes "$BUDGET_MINUTES" \
+            | tee "$RUNNER_TEMP/snapchat-archive-run.log"
+
+      - name: Write research summary
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          {
+            echo "## SNAP v5 — Snapchat Passive Archive Research"
+            echo
+            echo "- **Mode:** Public archive index queries and local static-source analysis only"
+            echo "- **Analysis budget:** ${{ github.event_name == 'workflow_dispatch' && inputs.budget_minutes || '170' }} minutes maximum"
+            echo "- **GitHub job cap:** 180 minutes, including report upload"
+            echo "- **Snapchat production requests / DNS / ports / auth / state changes / fuzzing:** 0"
+            REPORT="$RUNNER_TEMP/snapchat-archive-audit/archive-audit.json"
+            PARTIAL="$RUNNER_TEMP/snapchat-archive-audit/archive-audit.partial.json"
+            if [[ -f "$REPORT" || -f "$PARTIAL" ]]; then
+              python - "$REPORT" "$PARTIAL" <<'PY'
+          import json, os, sys
+          path = next((p for p in sys.argv[1:] if os.path.isfile(p)), None)
+          if path is None:
+              raise SystemExit(0)
+          with open(path, encoding="utf-8") as f:
+              result = json.load(f)
+          print(f"- **Report status:** {result.get('status', 'unknown')}")
+          print(f"- **Stop reason:** {result.get('stop_reason')}")
+          print(f"- **Common Crawl records:** {result.get('cc_records', 0)}")
+          print(f"- **Wayback records:** {result.get('wayback_records', 0)}")
+          print(f"- **Static captures analysed:** {result.get('sources_analysed', 0)}")
+          print(f"- **Candidate code-review leads:** {result.get('candidate_lead_count', 0)}")
+          print(f"- **Archive provider requests:** {result.get('provider_requests', 0)}")
+          print(f"- **Source errors:** {len(result.get('source_errors', []))}")
+          PY
+            else
+              echo "- Research report was not created; inspect the failed step logs."
+            fi
+            echo
+            echo "> Archive-derived leads are hypotheses for manual review, not confirmed vulnerabilities. No Snapchat production endpoint was contacted."
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload research checkpoints and final reports
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: snap-v5-snapchat-archive-research-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/snapchat-archive-audit/archive-audit*.json
+            ${{ runner.temp }}/snapchat-archive-audit/archive-audit*.md
+            ${{ runner.temp }}/snapchat-archive-run.log
+          if-no-files-found: warn
+          retention-days: 14

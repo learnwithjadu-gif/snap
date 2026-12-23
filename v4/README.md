@@ -69,16 +69,12 @@ Priority scores are deterministic research-priority hints (0–100), not CVSS an
 
 Static evidence is not runtime proof. Findings must be reviewed against omitted framework middleware, API gateways, authorization services, database policies, and actual program scope. Do not commit real engagement evidence, reports, tokens, or personal data to this public repository.
 
-## Snapchat passive asset intelligence
+## SNAP v5 — Passive archive-only research
 
-The separate `SNAP v4 — Snapchat Passive Asset Intelligence` workflow is explicitly opt-in. It uses the reviewed candidate list in `engagements/snapchat/scope.json` and requests public certificate-transparency metadata from `crt.sh` only. It does not resolve DNS or contact the discovered hostnames. The workflow requires `confirm_scope_snapshot=true`, masks the GitHub-provided token without using it for research, and uploads a 14-day JSON/Markdown inventory artifact.
+The separate `SNAP v5 — 3-hour Snapchat Archive Research` workflow performs bounded public-archive discovery and local static analysis. It queries Common Crawl CDX and Internet Archive Wayback CDX for archived static JavaScript/modules, source maps (including embedded `sourcesContent`), GraphQL/Protobuf schemas, and named OpenAPI/Swagger/manifest JSON. Common Crawl matching distinguishes domain wildcards, URL prefixes and exact URL paths; Wayback queries are filtered for relevant static captures before the result limit.
 
-The scope list is a dated third-party mirror-derived snapshot. The official HackerOne Scope tab remains authoritative; confirm every asset and asset type there before any active testing. The deterministic 0–100 number is an asset-review priority only, not CVSS, a vulnerability score, a claim of reachability, or bounty eligibility. Core static analysis remains local-file-only; only this opt-in metadata workflow makes outbound requests to `crt.sh`.
+The default branch-push run budgets 170 minutes for research under a 180-minute GitHub job cap. It checks the fixed archive-provider allowlist, limits response and record sizes, delays between provider requests, checkpoints reports and stops when the work queue or configured caps are exhausted. The engine analyses archived text locally; it does not connect to Snapchat production hosts, resolve target DNS, scan ports, crawl live pages, authenticate, change state, fuzz or exploit.
 
-**Host-scope filter:** the current public mirror labels `*.sc-corp.net` as asset type `Other`, not URL. SNAP stores that entry under `reference_only_assets` and does not issue a CT hostname query for it until its exact type/handling is confirmed in HackerOne. `*.sc-core.net` remains the only wildcard queried as a URL host.
+The seven Critical URL/source-code definitions are locked in code as well as in `engagements/snapchat/scope.json`. In particular, `*.sc-corp.net` is not treated as a URL wildcard, and Lens Studio is limited to `/api/up`. Scope is a dated third-party snapshot; the authenticated HackerOne Scope page is authoritative. Keep the 21 local regression tests green before changing the source bundle.
 
-### CT provider fallback
-
-The Snapchat passive workflow queries crt.sh first. If a configured scope query fails, the workflow-side adapter at `.github/scripts/snapchat-certspotter-fallback.py` retries only that failed pattern through SSLMate Cert Spotter API v1. The adapter has a fixed HTTPS provider hostname (`api.certspotter.com`), same-host redirect enforcement, per-request timeout, bounded response size, exact scope-pattern matching, and out-of-scope filtering. It never resolves or connects to discovered Snapchat hosts. The mocked tests are in `.github/scripts/test_snapchat_certspotter_fallback.py`.
-
-The fallback source is metadata-only. Its returned SAN names are candidate asset records, not proof of current reachability, ownership, vulnerability, or bounty eligibility. Source errors remain in the JSON/Markdown report, and the overall status stays `partial` when either provider returns errors.
+Outputs are `archive-audit.json` / `archive-audit.md`, plus partial checkpoint reports during the run. Findings are **archive-derived review leads**, not confirmed vulnerabilities, live reachability or CVSS. The engine does not store raw source files, personal data or secret values.
